@@ -1,0 +1,945 @@
+\documentclass[a4paper]{jsarticle}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+  \usepackage{amsmath}
+  \usepackage{amssymb}
+  \usepackage{bm}
+  \usepackage[dvipdfmx]{xcolor}
+  \usepackage[dvipdfmx]{graphicx}
+  \usepackage{tikz}
+  \usepackage{ascmac}
+  \usepackage{bcprules}
+  \usepackage{moreverb}
+%
+  \usepackage{gfncmd}
+  \makeparenwidthresized
+  \usepackage{gfnlf}
+  \useupperquantifierheight
+  \usepackage{gfnalg}
+%
+  \usepackage{gfnsynt}
+  \usepackage{gfnsynt-std1}
+%
+  \usepackage{gfncls}
+  \setsectiontheme{line}
+  \setlength\parskip{1em}
+%
+  \usepackage{local}
+%
+  \title{構造的部分型と有界量化に関する型推論}
+  \author{\texttt{@bd\string_gfngfn}}
+\begin{document}
+  \maketitle
+%
+  \begin{center}
+    \(\displaystyle\left(\text{%
+      \parbox{0.7\textwidth}{
+        \footnotesize
+        注意：\quad 内容について万全を期してはいますが，この文書の記載に基づいて読者が何らかの不利益を被ったとしても筆者は責任を負いかねます．
+        誤謬・誤植に気づかれた方は，ご指摘については積極的に対応しますので，是非とも\texttt{@bd\string_gfngfn}までご連絡ください．
+      }%
+    }\right)\)
+  \end{center}
+%
+  \section*{はじめに}
+    \subsection*{概要}
+      \indent
+        言語処理系を自らの手で実装するとなれば，レコードと構造的部分型を入れたくなるのが人の性です．
+        そして折角ならできるだけ強い型推論と多相型の機能を持たせてみたい，と考えるのも至極当然なことです．
+      \par
+      \indent
+        ここまではほとんどの方が認める前提かと思いますが\({}^{\text{［要出典］}}\)，
+        それなりに古くから研究されているのに反して意外に構造的部分型に関する型推論の知見は和文で共有されていません．
+        例えば原著・和訳ともに良書として広く知られている\textit{Types and Programming Languages}~\cite{bib:tapl-en}
+        と『型システム入門』~\cite{bib:tapl-ja}は，
+        構造的部分型の理論は登場するものの，構造的部分型を含めた型推論の実装については述べられていないようです．
+      \par
+      \indent
+        「論文を探してみようか」と思っていたところ，和文でも『プログラミング言語の基礎理論』（絶版）~\cite{bib:basic-theory-of-pl}
+        に記述があるという旨を\texttt{@fetburner}さんから教えてもらい，
+        たまたま該当書物を所持していながら前の方しか読んでいなかった筆者は嬉々として該当箇所を参照し，今回この文書に簡単にまとめることとしました．
+        また，元来の個人的目的は理論的興味だけではなく実際に構造的部分型に関する型推論を実装してみることでしたし，
+        絶版とはいえ既存の書物の受け売りだけではやり甲斐がないということもあるので，
+        Macrodownという拙作の言語に実際に構造的部分型に関する型推論を組み込みました．これについても簡単に追記します．
+      \par
+      \indent
+        できるだけ多くの部分をself-containedにすることに努めてはいますが，
+        時間と労力の都合により，広く共有されていると思われる基礎的な事項についてはかなり走り書きになっています%
+        \footnote{正直なところ，「本当はほとんど前提知識のない方に対してもっとわかりやすく書けるのだけど」と感じながら書いています．}．
+        以下のいずれかがあてはまる方は，\ref{sect:preliminaries}章は斜め読みでも差し支えないかと思います：
+        \begin{itemize}
+          \item 『型システム入門』の前半程度に目を通している
+          \item OCamlやStandard MLなどのML系言語を書き，型システムに多少慣れている
+          \item 単純型つき\(\lambda\)計算の基礎的理解がある
+        \end{itemize}
+      \par
+    \subsection*{記法}
+      \indent
+        非負整数を\newwordjaen{自然数}{natural number}と呼び，自然数全体からなる集合を \(\setN\)，正整数全体からなる集合を \(\setNpos\) と書きます．
+        また \(n \in \setN\) に対して \(\Natleq{n} \defeq \setprnsep{i \in \setNpos}{i \leq n}\) とします．特に \(\Natleq{0} = \varnothing\) です．
+        二項関係 \(f \subseteq A \times B\) のうち \(\forallin{a}{A}{\existsin{b}{B}{\seqprn{a, b} \in f}}\) を満たすものを
+        \(A\) から \(B\) への\newword{有限部分写像}と呼び，これを \(\parfuncdoms{f}{A}{B}\) と表すことにします%
+        \footnote{上半分の矢印は一般的には有限とは限らない部分函数を指して用いる記法ですが，
+                  この文書では定義域が有限のものに対してしか扱わないので同一の記法を使い回してしまうことにします．}．
+        有限部分写像 \(\parfuncdoms{f}{A}{B}\) に対して
+        \begin{align*}
+          \dom f \defeq \setprnsep{x \in A}{\existsin{y}{B}{\seqprn{x, y} \in f}}
+        \end{align*}
+        で\(f\) の\newwordjaen{定義域}{domain}を定義します．
+        また有限部分写像 \(\parfuncdoms{f}{A}{B}\) と \(a \in A\)，\(b \in B\) に対して
+        \begin{align*}
+          \app{\overwrite{f}{a}{b}}{x} \defeq
+            \begin{cases}
+              b &\caseif{x = a}
+            \\
+              \app{f}{x} &\caseif{\lfland{x \neq a}{x \in \dom f}}
+            \end{cases}
+        \end{align*}
+        で \(\parfuncdoms{\overwrite{f}{a}{b}}{A}{B}\) を定義します．
+        つまり \(\overwrite{f}{a}{b}\) は \(a \in \dom f\) のときは“\(f\) を \(a\) に関してだけ上書きしたもの”，
+        \(a \not\in \dom f\) のときは“\(f\) に \(a\) と \(b\) の対応づけを追加したもの”に相当します．
+      \par
+  \section{準備}
+  \label{sect:preliminaries}
+    \subsection{レコードを導入する動機}\label{subsect:introduction}
+      \indent
+        プログラムを記述する際の直観として“独立に変化する複数の値をひとまとめの値として扱いたい”とき，
+        よく知られた最も簡素な手段として\newwordjaen{組}{tuple}を用いることが挙げられます．
+        \(n\) 個のデータ \(\termM_1, \ldots, \termM_n\) を \(\termtuple{\termM_1|\ldots|\termM_n}\) として組にまとめ，
+        再び“各次元の要素” \(\termM_i\) を単独で用いたい箇所ではパターンマッチなどにより組を分解します．
+        しかし，この組の機能はしばしば以下のような点が問題になります：
+        \begin{enumerate}
+        \item
+          どの次元が直観的には何のデータであるのかといった情報をコードに反映させづらい．
+        \item
+          組としてまとめたい次元が増えたとき，増やした次元に関する処理を追記するだけにとどまらず，
+          プログラム全体でその組に関するパターンマッチによる分解方法を少しずつ書き改めねばならない．
+        \item\label{item:problem-by-dimension}
+          直観的にはほとんど同程度の意味を持つ，わずかに構成する次元が異なる組でも，共通に扱うのに手間がかかる．
+        \end{enumerate}
+        (\ref{item:problem-by-dimension}) の例として，
+        色指定のない，中心 \(\seqprn{x, y}\)，半径 \(r\) の円を組 \(\termtuple{\termx|\termy|\termr}\) で表し，
+        色指定 \(c\) のある円を組 \(\termtuple{\termx|\termy|\termr|\termc}\) で表すことを考えます．
+        このとき，円の中心を取り出す函数を実装しようとすることを考えます．
+        色指定は全く関係のない処理であるはずですが，
+        {%(local environment)
+          \newcommand\synt[1]{\termsynt{\mathtt{#1}}}%
+          \newcommand\termindent{\hspace{2em}}%
+          \begin{align*}
+            \termtab
+              \termletin{\synt{getCenter}}{\synt{circ}}{%
+            \termbreak\termtab\termindent
+                \termletin{\termtuple{\synt{x}|\synt{y}|\synt{r}}}{}{\synt{circ}}{\termtuple{\synt{x}|\synt{y}}}%
+              }{}
+          \termbreak
+          \termbreak
+            \termtab
+              \termletin{\synt{getCenter'}}{\synt{circ}}{%
+            \termbreak\termtab\termindent
+                \termletin{\termtuple{\synt{x}|\synt{y}|\synt{r}|\synt{c}}}{}{\synt{circ}}{\termtuple{\synt{x}|\synt{y}}}%
+              }{}
+          \end{align*}
+          という具合に処理を別々に書かねばなりません．
+          勿論，「このようなデータ構造で円と色指定つきの円を扱おうとすることが根本的に適切でない」という指摘も可能で，
+          この場合は
+          色指定のない円を \(\termtuple{\termtuple{\termx|\termy}|\termr|\synt{None}}\)，
+          色指定つきの円を \(\termtuple{\termtuple{\termx|\termy}|\termr|\termappseq{\synt{Some}|\termc}}\)
+          といった形でそれぞれ扱う方がより共通に操作が書きやすい点で理想的に思えますが，
+          プログラムを拡張していく過程でプログラムを全面的に修正してよりよい形式化へ変更することが現実的とは限らないという点があります．
+        }%(/local environment)
+        これら (1)-(\ref{item:problem-by-dimension}) はいずれも仕様の変化が著しいようなプログラムを保守する観点からすれば避けたい性質です．
+      \par
+      \indent
+        これを解決したいという動機で導入するのが\newwordjaen{レコード}{record}です．
+        レコードは直観的には“組の各次元の順番が失われて代わりにラベルがついたもの”で，
+        組 \(\termtuple{\termM_1|\ldots|\termM_n}\) に対応するレコードは何らかのラベル \(\fieldl_1, \ldots, \fieldl_n\) を用いて
+        \(\termrecord{\fieldl_1,\termM_1|*\ldots|\fieldl_n,\termM_n}\) の形をとります．
+        レコードに似た機能が\newword{連想排列}と呼ばれる機構によって実現されている言語に親しみのある方もいるかもしれません．
+      \par
+      \indent
+        レコードを用いると，上で挙げた例は \(\termtuple{\termx|\termy|\termc}\) と \(\termtuple{\termx|\termy|\termr|\termc}\) の代わりに
+        \(\termrecord{\fieldsynt{x},\termx|\fieldsynt{y},\termy|\fieldsynt{r},\termr}\) および
+        \(\termrecord{\fieldsynt{x},\termx|\fieldsynt{y},\termy|\fieldsynt{r},\termr|\fieldsynt{c},\termc}\) で表現でき，これに対する操作は
+        {%(local environment)
+          \newcommand\synt[1]{\termsynt{\mathtt{#1}}}%
+          \newcommand\termindent{\hspace{2em}}%
+          \begin{align*}
+            \termtab
+              \termletin{\synt{getCenter}}{\synt{circ}}{%
+                \termtuple{\termaccess{\synt{circ}}{\fieldsynt{x}}|\termaccess{\synt{circ}}{\fieldsynt{y}}}}{}
+          \end{align*}
+        }%(/local environment)
+        と共通に扱えるのです．
+      \par
+    \subsection{レコードを含む構文と多相型システム}
+      \indent
+        本題の型推論の議論に入る前に，まずは型註釈が過不足なくすべてついている項について考えましょう．
+        レコードをその体系に含む言語の単純型，多相型，型註釈つき項を，以下のようにそれぞれ \(\tytau\)，\(\tysigma\)，\(\termM\) で与えます：
+        \begin{align*}
+          \defbyBNFin{\tyb}{\setBaseType}
+            \tag{基底型}
+        \\
+          \defbyBNFin{\tyalpha}{\setTypeVar}
+            \tag{型変数}
+        \\
+          \defbyBNFin{\fieldl}{\setField}
+            \tag{フィールド}
+        \\
+          \defbyBNFin{\termc}{\setConst}
+            \tag{定数とプリミティヴ}
+        \\
+          \setType \ni
+          \defbyBNF{\tytau}{%
+            \tyb | \tyalpha | \tyarrow{\tytau}{\tytau} | \tyrecord{\fieldl,\tytau|*\ldots|\fieldl,\tytau}
+              \tag{単純型}
+          }
+        \\
+          \setPolyType \ni
+          \defbyBNF{\tysigma}{%
+            \tytau | \tyforall{\tyalpha}{\tysigma}
+              \tag{多相型}
+          }
+        \\
+          \setTerm \ni
+          \defbyBNF{\termM}{%
+            \termc | \termx | \termappseq{\termM|\termM} | \termabstyped{\termx}{\tytau}{\termM}
+              \tag{定数・変数参照・適用・\(\lambda\)抽象}
+          %|* \termfixtyped{\termx}{\tytau}{\termM} | \termifthenelse{\termM}{\termM}{\termM}
+          %    \tag{不動点・条件分岐}
+          |* \termlettypedin{\termx}{\tysigma}{\termM}{\termM} | \termtypeabs{\tyalpha}{\termM} | \termtypeapp{\termM}{\tysigma}
+              \tag{let式・型の抽象・型の適用}
+          |* \termrecord{\fieldl,\termM|*\ldots|\fieldl,\termM} | \termaccess{\termM}{\fieldl}% | \termmodify{\termM}{\fieldl}{\termM}
+              \tag{レコード・アクセス}
+          }
+        \end{align*}
+        項についてですが，上段は標準的な\(\lambda\)項の構成要素であり，\(\termc\) があらかじめ定義された定数とその上の演算のプリミティヴ，
+        \(\termx\) が変数，\(\termappseq{\termM_1|\termM_2}\) が函数適用，\(\termabstyped{\termx}{\tytau}{\termM}\) が\(\lambda\)抽象です．
+        型つき\(\lambda\)計算では重要な構成要素である不動点演算 \(\termfixtyped{\termx}{\tytau}{\termM}\) や
+        条件分岐 \(\termifthenelse{\termM}{\termM}{\termM}\) は，
+        ひとまず簡単のため含めないことにしています%
+        \footnote{ナイーヴな方法で追加することは簡単ですが，%
+                  言語の“表現力”をできるだけ損なわないように条件分岐に関する型つけ規則を追加する方法はそんなに自明ではないと思われるので，
+                  扱わないことにしました．
+                  実際『プログラミング言語の基礎理論』~\cite{bib:basic-theory-of-pl}は
+                  これら不動点演算と条件分岐を有界量化を加味した型システムに於いて扱っていないようです．}．
+      \par
+      \indent
+        中段のlet式，型の抽象および適用は多相型を考慮するために導入される構文です．
+        {%(local environment)
+          \newcommand\synt[1]{\termsynt{\mathtt{#1}}}%
+          \newcommand\termindent{\hspace{2em}}%
+          例えば恒等函数 \(\synt{id}\) を考えてみましょう．ここまでの体系をもとにすると，\(\synt{id}\) は
+          （型註釈を一旦除いて）\(\termabs{\synt{x}}{\synt{x}}\) で定義でき，任意のデータに適用することができますが，これはどのように型検査すればよいのでしょうか．
+          型註釈を書くとしても，\(\termabstyped{\synt{x}}{\tyint}{\synt{x}}\) などと書いたのでは，
+          \(\synt{id}\) は整数型のつく値に対してしか適用できないことになってしまいます．
+          そこで，任意の型 \(\tytau\) に対して \(\termabstyped{\synt{x}}{\tytau}{\synt{x}}\) は \(\tyarrow{\tytau}{\tytau}\) 型がつく，
+          ということを反映し，\newwordjaen{型変数}{type variable} \(\tyalpha\) を用いて
+          \(\tyforall{\tyalpha}{\tyarrow{\tyalpha}{\tyalpha}}\) 型をつける，ということが考えられます：
+          \begin{align*}
+            \termlettypedin{\synt{id}}{\tyforall{\tyalpha}{\tyarrow{\tyalpha}{\tyalpha}}}{%
+              \termtypeabs{\tyalpha}{\termabstyped{\synt{x}}{\tyalpha}{\synt{x}}}}{%
+                \termappseq{\termtypeapp{\synt{id}}{\tyint}|\synt{3}}}
+          \end{align*}
+          \(\termtypeabs{\tyalpha}{\cdots}\) は型変数 \(\tyalpha\) の項に於ける明示的な量化，
+          \(\termtypeapp{\cdots}{\tytau}\) は同様に項に於ける明示的な型 \(\tytau\) の適用です．
+          厳密に議論すると非常に長くなるので詳細は他の文献に投げますが，
+          これは\newwordjaen{Damas--Milner多相}{Damas--Milner polymorphism}或いは\newwordjaen{let多相}{let-polymorphism}と呼ばれ，
+          ML系言語の型システムをはじめとして実用的な多相型システムの基礎をなします．
+        }%(/local environment)
+      \par
+      \indent
+        そして下段が今回主役のレコードに関する構文で，\ref{subsect:introduction}節でも登場していますが
+        \(\termrecord{\fieldl_1,\termM_1|*\ldots|\fieldl_n,\termM_n}\) がレコード，
+        \(\termaccess{\termM}{\fieldl}\) がレコード \(\termM\) のフィールド \(\fieldl\) へのアクセス%，
+%        \(\termmodify{\termM_1}{\fieldl}{\termM_2}\) がレコード \(\termM_1\) のフィールド \(\fieldl\) だけを \(\termM_2\) に変更したもの，
+        にそれぞれ相当します．
+        レコード \(\termrecord{\fieldl_1,\termM_1|*\ldots|\fieldl_n,\termM_n}\) に於いては
+        各フィールド \(\fieldl_1, \ldots, \fieldl_n\) は相異なるものとし，またフィールドを並べる順番の違いは区別しないものとします．
+        すなわち，レコードは \(R \defeq \setprn{\mapcnt{\fieldl_1}{\termM_1}, \ldots, \mapcnt{\fieldl_n}{\termM_n}}\)
+        という有限部分写像 \(\parfuncdoms{R}{\setField}{\setTerm}\) であると看なすことができます．
+        この観点から，しばしばレコードを写像を用いて \(\termrecord{*R}\) と書くことにします．
+        型についても同様に，
+        有限部分写像 \(\parfuncdoms{\hR}{\setField}{\setType}\) を用いて \(\tyrecord{*\hR}\) と書いてよいものとします．
+      \par
+%      \indent
+%        なお，\(\termmodify{\termM_1}{\fieldl}{\termM_2}\) は \(\termM_1\) のフィールド \(\fieldl\) に格納されている値を
+%        破壊的に変更するというわけではないことに注意してください．
+%        \(\termmodify{\termM_1}{\fieldl}{\termM_2}\) という構成要素が，糖衣構文ではなく本質的に他の構成要素から独立なものとして与えられるのは，
+%        多相的な操作を実現するためです．
+%      \par
+      \indent
+        操作的意味論は通常の\newwordjaen{値呼び戦略}{call-by-value strategy}です．
+        詳細は省きますが，レコード内でどのフィールドから評価するかの順番については集合 \(\setField\) になんらかの全順序を入れることで決定的に形式化するものとします．
+      \par
+    \subsection{部分型による型つけ}
+    \label{subsect:basic-subtyping}
+      \indent
+        \newwordjaen{部分型}{subtyping}の関係 \(\tytau_1 \subty \tytau_2\) は，
+        直観的には「\(\tytau_1\) 型がつく項は \(\tytau_2\) 型の項としても使える」ということを指し，
+        集合でいうところの「\(X\) の元は \(Y\) の元でもある」，すなわち包含関係 \(X \subseteq Y\) に相当するような概念です．
+        例えば簡潔な例としては \(\tyint \subty \tyfloat\) などが考えられますが，
+        こういった基底型の間の部分型は意外に厄介な問題を孕んでいるのでここでは扱わず，レコード型間の部分型関係のみを考えることにします．
+      \par
+      \indent
+        {%(local environment)
+          \newcommand\synt[1]{\termsynt{\texttt{#1}}}%
+          例えば（やはり一旦型註釈がない場合として）
+          \(\termabs{\synt{x}}{\termaccess{\synt{x}}{\fieldsynt{hoge}\mathbin{\synt{+}}\synt{1}}}\) という函数を考えてみましょう．
+          この函数が引数として受け取る項につくべき型は何でしょうか．
+          この函数は受け取った値のフィールド \(\fieldsynt{hoge}\) にアクセスし，それを整数型の値として使っていることから，
+          \(\fieldsynt{hoge}\) というフィールドに \(\tyint\) 型の値をもつレコードを引数に渡さなければ“正常でない”ことがわかります．
+          しかし，だからといって引数に与えるべきは \(\tyrecord{\fieldsynt{hoge},\tyint}\) 型の項であると即座に決めることはできません．
+          この函数は引数に対して「\(\fieldsynt{hoge}\) というフィールドを持ち，それに対応するのは \(\tyint\) 型である」ということは“要求”していますが，
+          「\(\fieldsynt{hoge}\) のほかにフィールドを持たない」ということは“要求”していないためです．すなわち，次のような計算も“正常である”といえます：
+          \begin{align*}
+            \termappseq{\termabs{\synt{x}}{\termaccess{\synt{x}}{\fieldsynt{hoge}}\mathbin{\synt{+}}\synt{1}}|%
+              \termrecord{\fieldsynt{hoge},\synt{42}|\fieldsynt{piyo},\termtrue}}
+          &\redrel
+            \termaccess{\termrecord{\fieldsynt{hoge},\synt{42}|\fieldsynt{piyo},\termtrue}}{\fieldsynt{hoge}}\mathbin{\synt{+}}\synt{1}
+          \\
+          &\redrel
+            \synt{42}\mathbin{\synt{+}}\synt{1}
+          \\
+          &\redrel
+            \synt{43}
+          \end{align*}
+          レコード \(\termrecord{\fieldsynt{hoge},\synt{42}|\fieldsynt{piyo},\termtrue}\) は餘剰のフィールド \(\fieldsynt{piyo}\) を有していますが，
+          これが函数の適用に於いて問題になることはないのです．
+          このような関係を
+          \begin{align*}
+            \tyrecord{\fieldsynt{hoge},\tyint|\fieldsynt{piyo},\tybool} \subty \tyrecord{\fieldsynt{hoge}, \tyint}
+          \end{align*}
+          と部分型関係で表します．幅の広いレコードの方が小さい側であることに注意してください．
+        }%(/local environment)
+      \par
+      \indent
+        このように，レコードを持つ体系では，各項は“必要となる最低限の情報を持っているかどうか”の制約に基づいて型がつけられ，
+        型の間には“より情報が多い方・少ない方”の序列が入ります．\(\tytau_1 \subty \tytau_2\) が
+         「\(\tytau_1\) の方が \(\tytau_2\) に比べて餘剰な情報を持ちうる」という直観に対応するわけですが，
+        「\(\tytau_2\) 型の方が \(\tytau_1\) 型よりも一般性が高い」と捉えた方が“高さ”の向きが記号 \(\subty\) と一致している点でわかりやすいかもしれません．
+      \par
+      \indent
+        形式的には，部分型関係 \(\paren{\subty} \subseteq \setType \times \setType\) は型の構造に関して帰納的に以下のように定義されます：
+        \begin{align*}
+          \tyb_1 \subty \tyb_2
+            &\defiff \tyb_1 \synteq \tyb_2
+        \\
+          \tyalpha_1 \subty \tyalpha_2
+            &\defiff \tyalpha_1 \synteq \tyalpha_2
+        \\
+          \tyarrow{\tytau_{11}}{\tytau_{12}} \subty \tyarrow{\tytau_{21}}{\tytau_{22}}
+            &\defiff \lfland{\tytau_{21} \subty \tytau_{11}}{\tytau_{12} \subty \tytau_{22}}
+        \\
+          \tyrecord{*\hR_1} \subty \tyrecord{*\hR_2}
+            &\defiff
+            \lfland{\dom \hR_2 \subseteq \dom \hR_1}{%
+              \forallin{\fieldl}{\hR_2}{\app{\hR_1}{\fieldl} \subty \app{\hR_2}{\fieldl}}}
+        \end{align*}
+        比較的簡単に確かめられることですが，レコード型に関する部分型は（レコード型に現れるフィールドの順番の入れ替えを区別しない下で）半順序をなします．
+        \(\subty\) という不等号 \(<\) めいた記号を用いていますが，内容的には“等号つき”であることに注意してください．
+      \par
+      \indent
+        さて，上のような観察に基づくと，函数適用の型つけ規則を以下のように定めることが考えられます：
+      \par
+      \infrule{
+        \typing{\tyenvG}{\termM_1}{\tyarrow{\tytau_1}{\tytau}} \andalso
+        \typing{\tyenvG}{\termM_2}{\tytau_2} \andalso
+        \paren{\tytau_2 \subty \tytau_1}
+      }{
+        \typing{\tyenvG}{\termappseq{\termM_1|\termM_2}}{\tytau}
+      }
+      \indent
+        型つけ規則に於いて有限部分写像 \(\parfuncdoms{\tyenvG}{\setVar}{\setPolyType}\) は\newwordjaen{型環境}{type environment}と呼ばれ，
+        各変数名にどのような型がついている“文脈”であるかが記録されています．その他の構文についても，以下のように型つけ規則を定めます：
+      \par
+      \arrangehorizontally{0.15\textwidth|0.15\textwidth|0.35\textwidth|0.35\textwidth}{
+        \infrule{\paren{\app{\tyenvG}{\termx} \synteq \tysigma}}{\typing{\tyenvG}{\termx}{\tysigma}}
+      | \infrule{\paren{\app{\ConstToType}{\termc} \synteq \tysigma}}{\typing{\tyenvG}{\termc}{\tysigma}}
+      | \infrule{
+          \typing{\overwrite{\tyenvG}{\termx}{\tytau_1}}{\termM}{\tytau_2}
+        }{
+          \typing{\tyenvG}{\termparen{\termabstyped{\termx}{\tytau_1}{\termM}}}{\tyarrow{\tytau_1}{\tytau_2}}
+        }
+      | \infrule{
+          \typing{\tyenvG}{\termM_1}{\tysigma} \andalso \typing{\overwrite{\tyenvG}{\termx}{\tysigma}}{\termM_2}{\tytau_2}
+        }{
+          \typing{\tyenvG}{\termlettypedin{\termx}{\tysigma}{\termM_1}{\termM_2}}{\tytau_2}
+        }
+      }
+      \arrangehorizontally{0.35\textwidth|0.3\textwidth|0.35\textwidth}{
+        \infrule{
+          \typing{\tyenvG}{\termM}{\tysigma} \andalso \paren{\tyalpha \not\in \FreeTypeVarOf{\tyenvG}}
+        }{
+          \typing{\tyenvG}{\termparen{\termtypeabs{\tyalpha}{\termM}}}{\tyforall{\tyalpha}{\tysigma}}
+        }
+      | \infrule{
+          \typing{\tyenvG}{\termM}{\tyforall{\tyalpha}{\tysigma}}
+        }{
+          \typing{\tyenvG}{\termtypeapp{\termM}{\tytau}}{\subst{\tytau}{\tyalpha}{\tysigma}}
+        }
+      | \infrule{
+          \typing{\tyenvG}{\termM_1}{\tytau_1} \andalso \paren{\tytau_1 \subty \tyrecord{\fieldl,\tytau_2}}
+        }{
+          \typing{\tyenvG}{\termaccess{\termM_1}{\fieldl}}{\tytau_2}
+        }
+      }
+      \arrangehorizontally{0.5\textwidth%|0.5\textwidth
+      }{
+        \infrule{
+          \typing{\tyenvG}{\termM_i}{\tytau_i}\quad\paren{\text{for each \(i \in \Natleq{n}\)}}
+        }{
+          \typing{\tyenvG}{\termrecord{\fieldl_1,\termM_1|*\ldots|\fieldl_n,\termM_n}}{\tyrecord{\fieldl_1,\tytau_1|*\ldots|\fieldl_n,\tytau_n}}
+        }
+%      | \infrule{
+%          \typing{\tyenvG}{\termM_1}{\tytau_1} \andalso \typing{\tyenvG}{\termM_2}{\tytau_2} \andalso \tytau_1 \subty \tyrecord{\fieldl,\tytau_2}
+%        }{
+%          \typing{\tyenvG}{\termmodify{\termM_1}{\fieldl}{\termM_2}}{\tytau_1}
+%        }
+      }
+      \indent
+        ただし \(\funcdoms{\ConstToType}{\setConst}{\setPolyType}\) は定数およびプリミティヴをその型へ写す写像です．
+        また \(\subst{\tytau}{\tyalpha}{\tysigma}\) は型 \(\tysigma\) 中に出現する型変数 \(\tyalpha\) を \(\tytau\) に置換したもので，
+        形式的には以下のように帰納的に定義されます：
+        \begin{align*}
+          \subst{\tytau}{\tyalpha}{\typaren{\tyforall{\tybeta}{\tysigma}}} &\defsynteq
+            \begin{cases}
+              \tyforall{\tybeta}{\tysigma}                           &\caseif{\tybeta \synteq \tyalpha}
+            \\
+              \tyforall{\tybeta}{\subst{\tytau}{\tyalpha}{\tysigma}} &\caseow
+            \end{cases}
+        \\
+          \subst{\tytau}{\tyalpha}{\tyb} &\defsynteq \tyb
+        \\
+          \subst{\tytau}{\tyalpha}{\tybeta} &\defsynteq
+            \begin{cases}
+              \tytau  &\caseif{\tybeta \synteq \tyalpha}
+            \\
+              \tybeta &\caseow
+            \end{cases}
+        \\
+          \subst{\tytau}{\tyalpha}{\typaren{\tyarrow{\tytau_1}{\tytau_2}}} &\defsynteq
+            \tyarrow{\subst{\tytau}{\tyalpha}{\tytau_1}}{\subst{\tytau}{\tyalpha}{\tytau_2}}
+        \\
+          \subst{\tytau}{\tyalpha}{\tyrecord{\fieldl_1,\tytau_1|*\ldots|\fieldl_n,\tytau_n}} &\defsynteq
+            \tyrecord{\fieldl_1,\subst{\tytau}{\tyalpha}{\tytau_1}|*\ldots|\fieldl_n,\subst{\tytau}{\tyalpha}{\tytau_n}}
+        \end{align*}
+        また，\(\FreeTypeVarOf{\tyenvG}\) は型環境 \(\tyenvG\) に出現する型変数全体からなる集合であり，形式的には以下のように定義されます：
+        \begin{align*}
+          \FreeTypeVarOf{\tyenvG} &\defeq \bigcup \setprnsep{\FreeTypeVarOf{\tysigma}}{\paren{\mapcnt{\termx}{\tysigma}} \in \tyenvG}
+        \\
+          \FreeTypeVarOf{\tyforall{\tyalpha}{\tysigma}} &\defeq \FreeTypeVarOf{\tysigma} \setmns \setprn{\tyalpha}
+        \\
+          \FreeTypeVarOf{\tyb} &\defeq \varnothing
+        \\
+          \FreeTypeVarOf{\tyalpha} &\defeq \setprn{\tyalpha}
+        \\
+          \FreeTypeVarOf{\tyarrow{\tytau_1}{\tytau_2}} &\defeq \FreeTypeVarOf{\tytau_1} \cup \FreeTypeVarOf{\tytau_2}
+        \\
+          \FreeTypeVarOf{\tyrecord{*\hR}} &\defeq \bigcup \setprnsep{\FreeTypeVarOf{\tytau}}{\paren{\mapcnt{\fieldl}{\tytau}} \in \hR}
+        \end{align*}
+        {%(local environment)
+          \newcommand\synt[1]{\termsynt{\texttt{#1}}}%
+          実際，この型つけ規則に基づくと上の例は
+          \begin{align*}
+              \termappseq{\termabstyped{\synt{x}}{\tyrecord{\fieldsynt{hoge},\tyint}}{%
+                \termaccess{\synt{x}}{\fieldsynt{hoge}}\mathbin{\synt{+}}\synt{1}}|%
+                  \termrecord{\fieldsynt{hoge},\synt{42}|\fieldsynt{piyo},\termtrue}}
+          \end{align*}
+          という型註釈によってめでたく型がつくことになります．
+        }%(/local environment)
+      \par
+    \subsection{有界量化}
+    \label{subsect:typing-with-kindenv}
+      \indent
+      {%(local environment)
+        \newcommand\synt[1]{\termsynt{\texttt{#1}}}%
+        \newcommand\termindent{\hspace{2em}}
+        部分型を導入したはいいものの，依然として型の表現能力に問題が残っています．例えば次のような項を見てください：
+        \begin{align*}
+        \termtab
+            \termlettypedin{\synt{f}}{%
+              \tyforall{\tyalpha}{\tyarrow{\tyrecord{\fieldsynt{hoge},\tyalpha}}{%
+                \tyrecord{\fieldsynt{main},\tyrecord{\fieldsynt{hoge},\tyalpha}|\fieldsynt{sub},\tyalpha}}}
+            }{%
+        \termbreak\termtab\termindent\termindent
+              \termtypeabs{\tyalpha}{\termabstyped{\synt{x}}{\tyrecord{\fieldsynt{hoge},\tyalpha}}{%
+                \termrecord{\fieldsynt{main},\synt{x}|\fieldsynt{sub},\termaccess{\synt{x}}{\fieldsynt{hoge}}}}}
+            }{%
+        \termbreak\termtab\termindent
+              \termaccess{\termaccess{%
+                \termappseq{\termtypeapp{\synt{f}}{\tyint}|%
+                  \termrecord{\fieldsynt{hoge},\synt{42}|\fieldsynt{piyo},\termtrue}}}{\fieldsynt{main}}}{\fieldsynt{piyo}}
+            }
+        \end{align*}
+        これは型註釈を除いて見てしまえば単に \(\synt{f}\) の引数となっているレコードのフィールド \(\fieldsynt{piyo}\) の値を取り出そうとしているだけで，
+        以下のような計算になります：
+        \begin{align*}
+        &
+          \termletin{\synt{f}}{}{%
+            \termabs{\synt{x}}{\termrecord{\fieldsynt{main},\synt{x}|\fieldsynt{sub},\termaccess{\synt{x}}{\fieldsynt{hoge}}}}
+          }{%
+            \termaccess{\termaccess{%
+              \termappseq{\synt{f}|\termrecord{\fieldsynt{hoge},\synt{42}|\fieldsynt{piyo},\termtrue}}}{\fieldsynt{main}}}{\fieldsynt{piyo}}
+          }
+        \\&\mathrel{\redrel^{\ast}}
+          \termaccess{\termaccess{%
+            \termrecord{\fieldsynt{main},\termrecord{\fieldsynt{hoge},\synt{42}|\fieldsynt{piyo},\termtrue}|\fieldsynt{sub},\synt{42}}
+          }{\fieldsynt{main}}}{\fieldsynt{piyo}}
+        \\&\redrel
+          \termaccess{\termrecord{\fieldsynt{hoge},\synt{42}|\fieldsynt{piyo},\termtrue}}{\fieldsynt{piyo}}
+        \\&\redrel
+          \termtrue
+        \end{align*}
+        ところが，実はもともとの項には型がつきません．簡単に言えば，
+        \(\synt{f}\) の“定義の中の文脈”では変数 \(\synt{x}\) が \(\fieldsynt{piyo}\) というフィールドを持っているという情報が失われてしまっているためです．
+        これは「型の情報の喪失」と呼ばれ，通常の部分型では解決できない問題です．
+      }%(/local environment)
+      \par
+      \indent
+        この問題の解決のため，\newword{有界量化}という概念が登場します．これは“制約のついた”型変数の量化で，
+        例えば「型変数 \(\tyalpha\) は\(\tytau \subty \tyrecord{\fieldsynt{hoge},\tyint}\) なる任意の型 \(\tytau\)をとる」というような量化を
+        \(\tyforallkinded{\tyalpha}{\kdrecord{\fieldsynt{hoge},\tyint}}{\cdots}\) と表せます．
+        より形式的に述べると，“型変数につくさらに高い階層の型”に相当する\newwordjaen{種}{kind}を，以下の \(\kdkappa\) で定義し，
+        多相型の定義も改めます：
+        \begin{align*}
+          \setKind \ni
+          \defbyBNF{\kdkappa}{ \kdU | \kdrecord{\fieldl,\tytau|*\ldots|\fieldl,\tytau} }
+        \\
+          \setPolyType \ni
+          \defbyBNF{\tysigma}{ \tytau | \tyforallkinded{\tyalpha}{\kdkappa}{\tysigma} }
+        \end{align*}
+        \(\tyforallkinded{\tyalpha}{\kdU}{\tysigma}\) がこれまでの \(\tyforall{\tyalpha}{\tysigma}\) に相当し，
+        これゆえに有界量化は通常の量化を拡張した体系になっています．
+        {%(local environment)
+          \newcommand\synt[1]{\termsynt{\texttt{#1}}}%
+          この仕組みを用いると上の例の \(\synt{f}\) には
+          \(\tyforallkinded{\tyalpha}{\kdU}{\tyforallkinded{\tybeta}{\kdrecord{\fieldsynt{hoge},\tyalpha}}{%
+              \tyarrow{\tybeta}{\tyrecord{\fieldsynt{main},\tybeta|\fieldsynt{sub},\tyalpha}}}}\)
+          という型がつき，\(\tybeta\) の量化のおかげでプログラム全体にも無事型がつくことになります．
+        }%(/local environment)
+      \par
+      \indent
+        このような有界量化を加味した型つけ規則を形式的に書き起こしてみましょう．
+        各型変数に対してその型変数につく制約を表すための文脈を表す機構を用意します：\quad
+        有限部分写像 \(\parfuncdoms{\kdenvK}{\setTypeVar}{\setKind}\) で
+        \(\forallin{\tyalpha}{\dom \kdenvK}{\FreeTypeVarOf{\app{\kdenvK}{\tyalpha}} \subseteq \dom \kdenvK}\)
+        を満たすものを\newwordjaen{種環境}{kind environment}と呼ぶことにします．
+        この種環境を用いて定義された型つけ規則が図~\ref{fig:typing-with-kindenv}です．
+        ただし，規則中に現れる三項関係 \(\kinding{\kdenvK}{\tytau}{\kdkappa}\) は，
+        項や型と同様に，レコードの形の種については \(\parfuncdoms{\hhR}{\setField}{\setKind}\) を用いて
+        \(\kdrecord{*\hhR}\) と書くとして，\(\tytau\) と \(\kdkappa\) の構造により以下のように定義されます：
+        \begin{align*}
+          \kinding{\kdenvK}{\tytau}{\kdU} &\defiff
+            \FreeTypeVarOf{\tytau} \subseteq \dom \kdenvK
+        \\
+          \kinding{\kdenvK}{\tyalpha}{\kdrecord{*\hhR}} &\defiff
+            \existsparfunc{\hhR'}{\setField}{\setKind}{%
+              \lfland{\kdrecord{*\hhR'} \synteq \app{\kdenvK}{\tyalpha}}{\hhR' \supseteq \hhR}}
+        \\
+          \kinding{\kdenvK}{\tyrecord{*\hR}}{\kdrecord{*\hhR}} &\defiff
+            \lfland{\FreeTypeVarOf{\tyrecord{*\hR}} \subseteq \dom \kdenvK}{\hR \supseteq \hhR}
+        \end{align*}
+      \par
+      \begin{figure}[tbp]
+      \centering
+        \arrangehorizontally{0.37\textwidth|0.24\textwidth|0.37\textwidth}{
+          \infrule{
+            \paren{\FreeTypeVarOf{\tyenvG} \subseteq \dom \kdenvK} \andalso
+            \paren{\app{\tyenvG}{\termx} \synteq \tysigma}
+          }{
+            \typingkd{\kdenvK}{\tyenvG}{\termx}{\tysigma}
+          }
+        | \infrule{
+            \paren{\app{\ConstToType}{\termc} \synteq \tysigma}
+          }{
+            \typingkd{\kdenvK}{\tyenvG}{\termc}{\tysigma}
+          }
+        | \infrule{
+            \typingkd{\kdenvK}{\tyenvG}{\termM_1}{\tyarrow{\tytau_2}{\tytau}} \andalso
+            \typingkd{\kdenvK}{\tyenvG}{\termM_2}{\tytau_2}
+          }{
+            \typingkd{\kdenvK}{\tyenvG}{\termappseq{\termM_1|\termM_2}}{\tytau}
+          }
+        }
+        \arrangehorizontally{0.45\textwidth|0.45\textwidth}{
+          \infrule{
+            \typingkd{\kdenvK}{\overwrite{\tyenvG}{\termx}{\tytau_1}}{\termM}{\tytau_2}
+          }{
+            \typingkd{\kdenvK}{\tyenvG}{\termparen{\termabstyped{\termx}{\tytau_1}{\termM}}}{\tyarrow{\tytau_1}{\tytau_2}}
+          }
+        | \infrule{
+            \typingkd{\kdenvK}{\tyenvG}{\termM_1}{\tysigma_1} \andalso
+            \typingkd{\kdenvK}{\overwrite{\tyenvG}{\termx}{\tysigma_1}}{\termM_2}{\tytau_2}
+          }{
+            \typingkd{\kdenvK}{\tyenvG}{\termlettypedin{\termx}{\tysigma_1}{\termM_1}{\termM_2}}{\tytau_2}
+          }
+        }
+        \arrangehorizontally{0.45\textwidth|0.45\textwidth}{
+          \infrule{
+            \typingkd{\overwrite{\kdenvK}{\tyalpha}{\kdkappa}}{\tyenvG}{\termM}{\tysigma} \andalso
+            \paren{\tyalpha \not\in \FreeTypeVarOf{\tyenvG}}
+          }{
+            \typingkd{\kdenvK}{\tyenvG}{\termparen{\termtypeabskinded{\tyalpha}{\kdkappa}{\termM}}}{\tyforallkinded{\tyalpha}{\kdkappa}{\tysigma}}
+          }
+        | \infrule{
+            \typingkd{\kdenvK}{\tyenvG}{\termM}{\tyforallkinded{\tyalpha}{\kdkappa}{\tysigma}} \andalso
+            \paren{\kinding{\kdenvK}{\tytau}{\kdkappa}}
+          }{
+            \typingkd{\kdenvK}{\tyenvG}{\termtypeapp{\termM}{\tytau}}{\subst{\tytau}{\tyalpha}{\tysigma}}
+          }
+        }
+        \arrangehorizontally{0.59\textwidth|0.39\textwidth}{
+          \infrule{
+            \typingkd{\kdenvK}{\tyenvG}{\termM_i}{\tytau_i}\quad\paren{\text{for each \(i \in \Natleq{n}\)}}
+          }{
+            \typingkd{\kdenvK}{\tyenvG}{%
+              \termrecord{\fieldl_1,\termM_1|*\ldots|\fieldl_n,\termM_n}}{\tyrecord{\fieldl_1,\tytau_1|*\ldots|\fieldl_n,\tytau_n}}
+          }
+        | \infrule{
+            \typingkd{\kdenvK}{\tyenvG}{\termM_1}{\tytau_1} \andalso
+            \paren{\kinding{\kdenvK}{\tytau_1}{\kdrecord{\fieldl,\tytau_2}}}
+          }{
+            \typingkd{\kdenvK}{\tyenvG}{\termaccess{\termM_1}{\fieldl}}{\tytau_2}
+          }
+        }
+      \caption{有界量化を加味した型つけ規則}\label{fig:typing-with-kindenv}
+      \end{figure}
+  \section{型推論}
+    \subsection{型推論の概要}
+      \indent
+        型推論はより形式的な議論では（？）\newwordjaen{型再構築}{type reconstruction}とも呼ばれ，
+        型註釈のない項から型情報を“再構築”するアルゴリズムです．
+        既にちらほら先走って登場していますが，
+        \ref{sect:preliminaries}章で設定した型註釈つきの項 \(\termM\) の定義に合わせて，型註釈なしの項を以下の \(\terme\) で定めます：
+        \begin{align*}
+          \defbyBNF{\terme}{
+            \termc | \termx | \termappseq{\terme|\terme} | \termabs{\termx}{\terme}
+%          |* \termfix{\termx}{\terme} | \termifthenelse{\terme}{\terme}{\terme}
+          |* \termletin{\termx}{}{\terme}{\terme}
+          |* \termrecord{\fieldl,\terme|*\cdots|\fieldl,\terme} | \termaccess{\terme}{\fieldl} | \termmodify{\terme}{\fieldl}{\terme}
+          }
+        \end{align*}
+        {%(local environment)
+          \newcommand\synt[1]{\termsynt{\texttt{#1}}}%
+          型推論の基本的な考え方はそれほど難しいものではなく，例えば \(\termabs{\synt{x}}{\synt{x}\mathbin{\synt{+}}\synt{1}}\) という項を例に挙げて見ましょう．
+          この項では \(\synt{x}\) という変数には型註釈がついていませんが，整数型に対する加算の演算である \(\synt{+}\) の第1引数になっていることから，
+          \(\tyint\) 型でないと“正常に使えない”ということがわかり，
+          \(\termabstyped{\synt{x}}{\tyint}{\synt{x}\mathbin{\synt{+}}\synt{1}}\) と型註釈を“再構築”することができます．
+        }%(/local environment)
+        このように，型註釈がなり場合にも，項の中に現れるいくつもの“満たしていないと正常ではない条件”から型に関する情報を抽出することができるのです．
+      \par
+      \indent
+        プログラミング言語の仕様を決めて実装するにあたって，変数ごとにプログラマに型註釈をつけることを要求するのは，明らかにスマートではないでしょう%
+        \footnote{これは「型註釈は省略できるならできるほどよい」ということを必ずしも意味しません．
+                  実用上，手で書かれた型註釈は多くの場合プログラムの可読性を保つのに役立ちます．}．
+        プログラマが型註釈のない項を書いても，型のつく妥当なプログラムである限り，その型註釈を型検査器が再構築できるようにしたいものです．
+        理論的興味に限らず，こうした実用的動機からも型推論の実装が思案されています．
+      \par
+    \subsection{型推論に於ける制約生成・制約解消}
+      \indent
+        註釈つきの項に対する型検査器は，基本的に各型つけ規則を“左下から上へ，そして上から右下へと読む”ことで再帰函数として実装に書き起こすことができます．
+        しかし註釈なしの項に対して型再構築も含めた型検査を行なう場合，推論規則のアルゴリズムへの書き起こしはそれほど自明ではありません．
+      \par
+      \indent
+        例えば\(\lambda\)抽象 \(\termabs{\termx}{\terme}\) に対する型再構築を行なう際，どんな型を型註釈として“復元”すればよいか，
+        すなわち変数 \(\termx\) にどんな型がつくかは \(\termx\) が使われている“中身”である \(\terme\) を全部見るまでわかりません．
+        このため，\(\termx\) につく型をそれまでに使われていない新しい型変数 \(\tyalpha\) で一旦表すことにして \(\terme\) を眺め，
+        その最中に \(\tyalpha\) が満たすべき制約を抽出し，その制約を解消する，という方針をとります．
+      \par
+      \indent
+        このときに抽出される制約は\newword{等式制約}と呼ばれ，型変数を含む2つの型 \(\tytau_1\)，\(\tytau_2\) は等しいはずであるという等式
+        \(\eqcnt{\tytau_1}{\tytau_2}\) の有限個の集まりで表されます．
+        そしてこの等式制約を変形し，最終的に \(\eqcnt{\tyalpha_1}{\tytau_1}, \ldots, \eqcnt{\tyalpha_n}{\tytau_n}\)
+        という形にすることで，結局各型変数 \(\tyalpha_1, \ldots, \tyalpha_n\) はどんな型であるべきなのかを得ることができます．
+        このような制約解消の過程は\newwordjaen{単一化}{unification}と呼ばれます．
+        単一化に対する簡単なアナロジーとしては，\(2 x^2 - x + 1 = 0, y^2 - 2 y + 1 = 0, x + y = 0\) という連立方程式から
+        \(x = -1, y = 1\) という解を得るような処理が相当します．
+        最終的に得るべき \(\eqcnt{\tyalpha_1}{\tytau_1}, \ldots, \eqcnt{\tyalpha_n}{\tytau_n}\) という形は
+        より形式的には \(\theta = \setprn{\mapcnt{\tyalpha_1}{\tytau_1}, \ldots, \mapcnt{\tyalpha_n}{\tytau_n}}\)
+        なる有限部分写像 \(\parfuncdoms{\theta}{\setTypeVar}{\setType}\) であり，\newwordjaen{代入}{substitution}と呼ばれます．
+        「代入」という名前はこれまでの説明からすると直観的に思えませんが，次に述べるアルゴリズム中での使われ方に由来しています．
+      \par
+      \indent
+        代入 \(\theta\) の型 \(\tytau\) への\newwordjaen{適用}{application} \(\appsubst{\theta}{\tytau}\) を，次により帰納的に定義します：
+        \begin{align*}
+          \appsubst{\theta}{\tyb} &\defsynteq \tyb
+        \\
+          \appsubst{\theta}{\tyalpha} &\defsynteq
+            \begin{cases}
+              \app{\theta}{\tyalpha} &\caseif{\tyalpha \in \dom \theta}
+            \\
+              \tyalpha               &\caseow
+            \end{cases}
+        \\
+          \appsubst{\theta}{\typaren{\tyarrow{\tytau_1}{\tytau_2}}} &\defsynteq \tyarrow{\appsubst{\theta}{\tytau_1}}{\appsubst{\theta}{\tytau_2}}
+        \\
+          \appsubst{\theta}{\tyrecord{\fieldl_1,\tytau_1|*\ldots|\fieldl_n,\tytau_n}} &\defsynteq
+            \tyrecord{\fieldl_1,\appsubst{\theta}{\tytau_1}|*\ldots|\fieldl_n,\appsubst{\theta}{\tytau_n}}
+        \end{align*}
+        これはすなわち“既に別の型で置き換えられるとわかった型変数をその型に置き換える処理”に相当します．それゆえに \(\theta\) は「代入」なのです．
+      \par
+    \subsection{構造的部分型を加味した型推論}
+      \indent
+        さていよいよ本題です．と言いつつ最初に若干横道に逸れますが，\ref{subsect:typing-with-kindenv}~節で導入した種と種環境という概念に，
+        有界量化の実現だけでなく型推論アルゴリズムの観点からも恩恵があるという直観を提示したいと思います．
+        例えば\ref{subsect:basic-subtyping}~節の型つけ規則に基づき構造的部分と有界量化型を加味した型推論アルゴリズムを書き起こすことを考えると，
+        等式制約であったものが“不等式制約”になってしまい，既存のよく知られた単一化の枠組みでは扱えない，という問題にまず衝突します．
+        より詳しく言うと，let多相では適用 \(\termappseq{\terme_1|\terme_2}\) に対してこの式全体のもつ型として型変数 \(\tybeta\) を割り当て，
+        \(\terme_1\) と \(\terme_2\) を読んで返ってきた型図式 \(\tytau_1\)，\(\tytau_2\) および代入 \(\theta_1\)， \(\theta_2\) に対して
+        \(\setprn{\eqcnt{\appsubst{\theta_2}{\tytau_1}}{\tyarrow{\tytau_2}{\tybeta}}}\) の等式制約を生成しこれを解消して
+        代入 \(\theta'\) を得ればよかったのですが，
+        構造的部分型が入っている下では一般にこの等式が成り立ちません．
+        すなわち気持ちとしては“\(\appsubst{\theta_2}{\tytau_1} \subty \tyarrow{\tytau_2}{\tybeta}\)”
+        のような“不等式制約”を表現しなければならないことになってしまいます．
+        種を用いる方法は，このような“不等式制約”を陽に扱わず，単一化アルゴリズムをよく知られた等式制約解消版の変種として定式化できる点でも“筋が良い”のです．
+      \par
+      \indent
+        ここでは\ref{subsect:typing-with-kindenv}~節で掲げた型つけ規則に従って型推論アルゴリズムに書き起こすことを考えますが，
+        型註釈のない項 \(\terme\) を型環境 \(\tyenvG\)，それに種環境 \(\kdenvK\) の下で型註釈を再構築したとき，
+        型 \(\tytau\) がつき，新たに制約として種環境 \(\kdenvK'\)，代入 \(\theta\) が得られる，という形をとります．
+        すなわち \(\terme\)，\(\tyenvG\)，\(\kdenvK\) を入力とし，\(\tytau\)，\(\kdenvK'\)，\(\theta\) を出力する函数として定義されます．
+      \par
+      \indent
+        図~\ref{fig:infer-1}および図~\ref{fig:infer-2}に \(\FUNC{Infer}\) で定義される型推論アルゴリズムを掲げます．
+        いわば図~\ref{fig:typing-with-kindenv}を“アルゴリズムになるように”書き下したものです．
+        種と型環境への代入の適用 \(\appsubst{\theta}{\kdkappa}\)，\(\appsubst{\theta}{\tyenvG}\) は自明な方法で拡張されています：
+        \begin{align*}
+          \appsubst{\theta}{\kdU} &\defsynteq \kdU
+        \\
+          \appsubst{\theta}{\kdrecord{\fieldl_1,\tytau_1|*\ldots|\fieldl_n,\tytau_n}} &\defsynteq
+            \kdrecord{\fieldl_1, \appsubst{\theta}{\tytau_1}|*\ldots|\fieldl_n,\appsubst{\theta}{\tytau_n}}
+        \\
+          \appsubst{\theta}{\tyenvG} &\defeq \setprnsep{\mapcnt{\termx}{\appsubst{\theta}{\tytau}}}{\paren{\mapcnt{\termx}{\tytau}} \in \tyenvG}
+        \end{align*}
+        \(\FUNC{Close}\) は“具体的な型に置き換えられず残った型変数の量化”であり，以下のような簡単な函数です：
+      \par
+        \algorithm{
+          \DEFFUNC{\FUNC{Close}}{\kdenvK, \tyenvG, \tytau}{
+            \LETSIN{\setprn{\tyalpha_1, \ldots, \tyalpha_n},
+                      \paren{\FreeTypeVarOf{\kdenvK} \cup \FreeTypeVarOf{\tytau}} \setmns \FreeTypeVarOf{\tyenvG}
+                   |\kdenvK',\setprnsep{\mapcnt{\tybeta}{\app{\kdenvK}{\tybeta}}}{%
+                                          \tybeta \in \dom \kdenvK \setmns \setprn{\tyalpha_1, \ldots, \tyalpha_n}}
+            }{
+              \VALUE{\seqprn{\kdenvK',
+                \tyforallkinded{\tyalpha_1}{\app{\kdenvK}{\tyalpha_1}}{\cdots\tyforallkinded{\tyalpha_n}{\app{\kdenvK}{\tyalpha_n}}{\tytau}}}}
+            }
+          }
+        }
+      \indent
+        \(\FUNC{Infer}\) の中で使われている函数 \(\FUNC{Unify}\) は単一化アルゴリズム，すなわち制約解消で，むしろこちらが根幹です．
+        \(\APP{\FUNC{Unify}}{\kdenvK, E}\) は型変数に対する制約である種環境 \(\kdenvK\) の下で等式制約 \(E\) を解消して
+        代入 \(\theta'\) と“より制約として強まった”種環境 \(\kdenvK'\) を返します．この \(\FUNC{Unify}\) について図~\ref{fig:unify}に掲げます．
+        ただし便宜的に \(\kdU\) は \(\kdrecord{*\varnothing}\) と構文的に同一のものであるとして扱い，
+        またレコード種の写像 \(\hhR_1\) と \(\hhR_2\) に対して \(\hhR_1 \kdunion \hhR_2\) は
+        \begin{align*}
+          \app{\paren{\hhR_1 \kdunion \hhR_2}}{\fieldl} \defeq
+           \begin{cases}
+             \app{\hhR_2}{\fieldl} &\caseif{\fieldl \in \dom \hhR_2}
+           \\
+             \app{\hhR_1}{\fieldl} &\caseif{\fieldl \in \dom \hhR_1 \setmns \dom \hhR_2}
+           \end{cases} 
+        \end{align*}
+        で定義されるいわば“合併”です．その他，種環境，等式制約，代入に対する型変数の置換
+        \(\subst{\tytau}{\tyalpha}{\kdenvK}\)，\(\subst{\tytau}{\tyalpha}{E}\)，\(\subst{\tytau}{\tyalpha}{\theta}\)
+        は自明な方法で拡張されて定義されています．
+        なお，\(\FUNC{UnifyAux}\) の呼び出しで定義中のいずれの引数のパターンにもあてはまらない場合
+        （例えば \(\APP{\FUNC{UnifyAux}}{\kdenvK, E \uplus \setprn{\eqcnt{\tyint}{\tyarrow{\tyalpha_1}{\tyalpha_2}}}, \theta}\) など）は
+        \(\FAIL\) を返して単一化不可能として終了します．
+      \par
+      \begin{figure}[p]
+        \algorithm{
+          \DEFFUNC{\FUNC{Infer}}{\kdenvK, \tyenvG, \termx}{
+            \IFY{\termx \not\in \dom \tyenvG}\THEN{
+              \VALUE{\FAIL}
+            }\ELSE{
+              \LETSIN{\tyforallkinded{\tyalpha_1}{\kdkappa_1}{\cdots\tyforallkinded{\tyalpha_n}{\kdkappa_n}{\tytau}},\app{\tyenvG}{\termx}
+                     | \tybeta_i,\APP{\FUNC{FreshTypeVar}}{}\quad\paren{\text{for each \(i \in \Natleq{n}\)}}
+                     | \theta,\setprn{\mapcnt{\tyalpha_1}{\tybeta_1}, \ldots, \mapcnt{\tyalpha_n}{\tybeta_n}}
+              }{
+                \VALUE{\seqprn{\overwrite{\overwrite{K}{\tybeta_1}{\appsubst{\theta}{\kdkappa_1}}\cdots}{\tybeta_n}{\appsubst{\theta}{\kdkappa_n}},
+                   \substempty, \appsubst{\theta}{\tytau}}}
+              }
+            }
+          }\par
+          \DEFFUNC{\FUNC{Infer}}{\kdenvK, \tyenvG, \termabs{\termx}{\terme_1}}{
+            \LETSIN{\tybeta,\APP{\FUNC{FreshTypeVar}}{}
+                   |\seqprn{\kdenvK_1, \theta_1, \tytau_1},%
+                       \APP{\FUNC{Infer}}{\overwrite{\kdenvK}{\tybeta}{\kdU}, \overwrite{\tyenvG}{\termx}{\tybeta}, \terme_1}
+            }{
+              \VALUE{\seqprn{\kdenvK_1, \theta_1, \tyarrow{\appsubst{\theta_1}{\tybeta}}{\tytau_1}}}
+            }
+          }\par
+          \DEFFUNC{\FUNC{Infer}}{\kdenvK, \tyenvG, \termappseq{\terme_1|\terme_2}}{
+            \LETSIN{\seqprn{\kdenvK_1, \theta_1, \tytau_1},\APP{\FUNC{Infer}}{\kdenvK, \tyenvG, \terme_1}
+                   |\seqprn{\kdenvK_2, \theta_2, \tytau_2},\APP{\FUNC{Infer}}{\kdenvK_1, \appsubst{\theta_1}{\tyenvG}, \terme_2}
+                   |\tybeta,\APP{\FUNC{FreshTypeVar}}{}
+                   |\seqprn{\kdenvK', \theta'},
+                       \APP{\FUNC{Unify}}{\kdenvK_2, \setprn{\eqcnt{\appsubst{\theta_2}{\tytau_1}}{\tyarrow{\tytau_2}{\tybeta}}}}
+            }{
+              \VALUE{\seqprn{\kdenvK', \compnd{\theta'|\theta_2|\theta_1}, \appsubst{\theta'}{\tybeta}}}
+            }
+          }
+          \DEFFUNC{\FUNC{Infer}}{\kdenvK, \tyenvG, \termletin{\termx}{}{\terme_1}{\terme_2}}{
+            \LETSIN{\seqprn{\kdenvK_1, \theta_1, \tytau_1},\APP{\FUNC{Infer}}{\kdenvK, \tyenvG, \terme_1}
+                   |\seqprn{\kdenvK'_1, \tysigma_1},\APP{\FUNC{Close}}{\kdenvK_1, \appsubst{\theta_1}{\tyenvG}, \tytau_1}
+                   |\seqprn{\kdenvK_2, \theta_2, \tytau_2},
+                       \APP{\FUNC{Infer}}{\kdenvK'_1, \overwrite{\appsubst{\theta_1}{\tyenvG}}{\termx}{\tysigma_1}, \terme_2}
+            }{
+              \VALUE{\seqprn{\kdenvK_2, \compnd{\theta_2|\theta_1}, \tytau_2}}
+            }
+          }
+        }
+        \caption{型推論アルゴリズム（その1）}\label{fig:infer-1}
+      \end{figure}
+      \begin{figure}[bp]
+        \algorithm{
+          \DEFFUNC{\FUNC{Infer}}{\kdenvK_0, \tyenvG, \termrecord{\fieldl_1,\terme_1|*\ldots|\fieldl_n,\terme_n}}{
+            \LETSIN{\seqprn{\kdenvK_i, \theta_i, \tytau_i},
+                        \APP{\FUNC{Infer}}{\kdenvK_{i - 1}, \appsubst{\paren{\compnd{\theta_{i - 1}|\cdots|\theta_1}}}{\tyenvG}, \terme_i}
+                          \quad\paren{\text{for each \(i \in \Natleq{n}\)}}
+                   |\theta',\compnd{\theta_n|\cdots|\theta_1}
+            }{
+              \VALUE{\seqprn{\kdenvK_n, \theta', \tyrecord{\fieldl_1,\appsubst{\theta'}{\tytau_1}|*\cdots|\fieldl_n,\appsubst{\theta'}{\tytau_n}}}}
+            }
+          }
+          \DEFFUNC{\FUNC{Infer}}{\kdenvK, \tyenvG, \termaccess{\terme_1}{\fieldl}}{
+            \LETSIN{\seqprn{\kdenvK_1, \theta_1, \tytau_1},\APP{\FUNC{Infer}}{\kdenvK, \tyenvG, \terme_1}
+                   |\tybeta_1,\APP{\FUNC{FreshTypeVar}}{}
+                   |\tybeta_{\mathrm{F}},\APP{\FUNC{FreshTypeVar}}{}
+                   |\seqprn{\kdenvK', \theta'},
+                       \APP{\FUNC{Unify}}{%
+                         \overwrite{\overwrite{\kdenvK}{\tybeta_{\mathrm{F}}}{\kdU}}{\tybeta_1}{\kdrecord{\fieldl, \tybeta_{\mathrm{F}}}},
+                         \setprn{\eqcnt{\tytau_1}{\tybeta_1}}}
+            }{
+              \VALUE{\seqprn{\kdenvK', \compnd{\theta'|\theta_1}, \appsubst{\theta'}{\tybeta_{\mathrm{F}}}}}
+            }
+          }
+        }
+        \caption{型推論アルゴリズム（その2）}\label{fig:infer-2}
+      \end{figure}
+      \begin{figure}[tbp]
+        \algorithm{
+          \DEFFUNC{\FUNC{Unify}}{\kdenvK, E}{
+            \VALUE{\APP{\FUNC{UnifyAux}}{\kdenvK, E, \substempty}}
+          }
+          \DEFFUNC{\FUNC{UnifyAux}}{\kdenvK, E \uplus \setprn{\eqcnt{\tytau}{\tytau}}, \theta}{
+            \VALUE{\APP{\FUNC{UnifyAux}}{\kdenvK, E, \theta}}
+          }
+          \DEFFUNC{\FUNC{UnifyAux}}{\kdenvK, E \uplus \setprn{\eqcnt{\tyalpha_1}{\tyalpha_2}}, \theta}{
+            \LETSIN{\kdrecord{*\hhR_1},\app{\kdenvK}{\tyalpha_1}
+                   |\kdrecord{*\hhR_2},\app{\kdenvK}{\tyalpha_2}
+                   |\kdenvK',\overwrite{\paren{\subst{\tyalpha_2}{\tyalpha_1}{\kdenvK}}}{\tyalpha_1}{%
+                               \subst{\tyalpha_2}{\tyalpha_1}{\kdrecord{*\hhR_1 \kdunion \hhR_2}}}
+                   |E',\subst{\tyalpha_2}{\tyalpha_1}{\paren{E \cup
+                         \setprnsep{\eqcnt{\app{\hhR_1}{\fieldl}}{\app{\hhR_2}{\fieldl}}}{\fieldl \in \dom \hhR_1 \cap \dom \hhR_2}}}
+                   |\theta',\overwrite{\paren{\subst{\tyalpha_2}{\tyalpha_1}{\theta}}}{\tyalpha_1}{\tyalpha_2}
+            }{
+              \VALUE{\APP{\FUNC{UnifyAux}}{\kdenvK', E', \theta'}}
+            }
+          }
+          \DEFFUNC{\FUNC{UnifyAux}}{\kdenvK, E \uplus \setprn{\eqcnt{\tyalpha}{\tyrecord{*\hR}}}, \theta}{
+            \LETSIN{\kdrecord{*\hhR},\app{\kdenvK}{\tyalpha}}{
+              \IFY{\lflor{\dom \hR \not\supseteq \dom \hhR}{\alpha \in \FreeTypeVarOf{\tyrecord{*\hR}}}}\THEN{
+                \VALUE{\FAIL}
+              }\ELSE{
+                \LETSIN{E',\subst{\tyrecord{*\hR}}{\tyalpha}{%
+                             \paren{E \cup \setprnsep{\eqcnt{\app{\hR}{\fieldl}}{\app{\hhR}{\fieldl}}}{\fieldl \in \dom \hhR}}}
+                       |\theta',\overwrite{\paren{\subst{\tyrecord{*\hR}}{\tyalpha}{\theta}}}{\tyalpha}{\tyrecord{*\hR}}
+                }{
+                  \VALUE{\APP{\FUNC{UnifyAux}}{\subst{\tyrecord{*\hR}}{\tyalpha}{\kdenvK}, E', \theta'}}
+                }
+              }
+            }
+          }
+          \DEFFUNC{\FUNC{UnifyAux}}{\kdenvK, E \uplus \setprn{\eqcnt{\tyalpha}{\tytau}}, \theta}{
+            \IFY{\lflor{\app{\kdenvK}{\tyalpha} \not\synteq \kdU}{\tyalpha \in \FreeTypeVarOf{\tytau}}}\THEN{
+              \VALUE{\FAIL}
+            }\ELSE{
+              \VALUE{\APP{\FUNC{UnifyAux}}{\subst{\tytau}{\tyalpha}{\kdenvK}, \subst{\tytau}{\tyalpha}{E},
+                                    \overwrite{\paren{\subst{\tytau}{\tyalpha}{\theta}}}{\tyalpha}{\tytau}}}
+            }
+          }
+          \DEFFUNC{\FUNC{UnifyAux}}{\kdenvK,
+                                    E \uplus \setprn{\eqcnt{\tyarrow{\tytau_{11}}{\tytau_{12}}}{\tyarrow{\tytau_{21}}{\tytau_{22}}}},
+                                    \theta}{
+            \VALUE{\APP{\FUNC{UnifyAux}}{\kdenvK, E \cup \setprn{\eqcnt{\tytau_{11}}{\tytau_{21}}, \eqcnt{\tytau_{12}}{\tytau_{22}}}, \theta}}
+          }
+          \DEFFUNC{\FUNC{UnifyAux}}{\kdenvK, \varnothing, \theta}{
+            \VALUE{\seqprn{\kdenvK, \theta}}
+          }
+        }
+      \caption{単一化アルゴリズム}\label{fig:unify}
+      \end{figure}
+      \indent
+        当然ながら本当はこれらのアルゴリズムの正当化も示さなくてはならないのですが，負担が大きいのでここでは省略してしまうことにします，すいません．
+        餘裕があれば元論文~\cite{bib:ohori-record-calculus}などを参考にして追記したい所存です（いつになることやら）．
+      \par
+    \clearpage
+    \subsection{Macrodownへの組み込み}
+      \indent
+        Macrodownは，ユーザがマクロをML風の構文で簡単に定義して扱える，静的型システムの備わった比較的軽量なマークアップ言語です．
+        適切なマクロ設計によりHTMLファイルや\LaTeX など様々な言語へと文書ファイルを変換できることができ，抽象化されたメタなマークアップ言語であるといえます．
+        GitHubリポジトリ：
+        \begin{center}
+          \texttt{http://github.com/gfngfn/Macrodown.git}
+        \end{center}
+        で公開しており，2016年12月現在も積極的に改良を重ねています．
+        さて，実用的要請からこの言語にレコードを加えることを考え，折角なら構造的部分型と有界量化を実現しようということで実装してみました．
+        Macrodownでは \texttt{\{} と \texttt{\}} は文字列やマクロ引数を括るトークンとして既に使用しているので，
+        かわりに \texttt{(|} と \texttt{|)} で括ってレコードの項やレコード型を扱うことにします．
+      \par
+      \indent
+        どうしてレコードを加えると嬉しいのかについては，例えば次の例をご覧ください：
+      \par
+      {\small\verbatimtabinput{macrodown-1.txt}}%
+      \indent
+        このMacrodown文書ファイルでは \texttt{\bksl document}マクロの第1引数としてレコードを渡しており，このレコードには
+        \texttt{title}フィールドと\texttt{author}フィールドがあります．\texttt{\bksl document}マクロはこれらで指定されている値を用いて
+        HTMLや\LaTeX ファイルへとこの文書ファイルを変換するように定義されている，というわけです．
+        すなわち，いわゆるkeyvalの指定がレコードで実現できるというわけです．
+        もし何らかの必要なフィールドをユーザが書き忘れていても型検査時にエラーを報告してくれるので，
+        大部分のマークアップ言語である“動的型”なマークアップ言語と比べて効率的に修正できることが期待できます．
+        特に部分型が扱えるのが嬉しいのは，以下のような指定ができることです：
+      \par
+      {\small\verbatimtabinput{macrodown-2.txt}}%
+      \indent
+        HTMLファイルにも\LaTeX ファイルにも処理できる文書をつくるといっても，片方でだけ必要な情報をマクロ定義に全部追いやることができず，
+        ユーザが追記しなければならないことも多くあります．例えば\LaTeX ではクラスファイルを指定するのが必然ですが，これはHTMLファイルに変換するのには要らない情報です．
+        このような場合，HTMLへと変換する場合は \texttt{\bksl document} の第1引数には
+        \begin{quote}
+          \texttt{(|title : string; author : string;}\newline
+          \texttt{\ \ html-lang : string; html-style-files : string list|)}
+        \end{quote}
+        の部分型がつけばよく，一方で\LaTeX ファイルへと変換する場合は
+        \begin{quote}
+          \texttt{(|title : string; author : string;}\newline
+          \texttt{\ \ latex-class-file : string * string list;}\newline
+          \texttt{\ \ latex-packages : (string * string list) list|)}
+        \end{quote}
+        の部分型がつけばよいわけです%
+        \footnote{あくまでも小さい例なので，ここでの具体例の設計はいくらか簡略化されています．}．
+        つまりそれぞれを目的として処理するときに餘剰な情報を指定されていても無視することができるおかげで共通の抽象化が簡潔に行えるわけです．
+      \par
+      \indent
+        まだあまり仕様書などは整えていませんが，2016年12月現在上に掲げたGitHubリポジトリの\texttt{record}ブランチに於いて
+        実装が見た限り意図どおり動いていることを確認している%
+        \footnote{\texttt{master}ブランチへの合流は，構造的部分型のモジュールへの対応がまだできていないためにためらっています．
+        }ので，よろしければ試しに使ってみてください．
+        感想・改善点など頂ければ泣いて喜びます．
+      \par
+  \section{結論}
+    \indent
+      本稿では構造的部分型と有界量化の概念について簡単に触れ，型システムに於ける“表現力”の向上に有用であることについて述べました．
+      また，それらを考慮した多相型の型推論アルゴリズムを実際に掲げ，
+      その実装をMacrodownという言語の型システムに組み込んだことを簡単に報告しました．
+    \par
+  \begin{thebibliography}{99}
+    \bibitem{bib:ohori-record-calculus} Atushi Ohori. A polymorphic record calculus and its compilation.
+      \textit{ACM Transactions on Programming Languages}, vol. 17, no. 6, 844--895, 1995.
+    \bibitem{bib:basic-theory-of-pl} 大堀 淳．プログラミング言語の基礎理論．情報数学講座（全15巻）第9巻．共立出版，1997.
+    \bibitem{bib:tapl-en} Benjamin C. Pierce. \textit{Types and Programming Languages}. The MIT Press, 2002.
+    \bibitem{bib:tapl-ja} Benjamin C. Pierce.
+      住井 英二郎 監訳．遠藤 侑介，酒井 政裕，今井 敬吾，黒木 裕介，今井 宜洋，才川 隆文，今井 健男 共訳．
+      型システム入門．オーム社，2013.
+  \end{thebibliography}
+\end{document}

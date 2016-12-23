@@ -1,0 +1,6 @@
+\document(|
+  title= `Sample Document`;
+  author= `@bd_gfngfn`;
+|){
+  Main Text
+}

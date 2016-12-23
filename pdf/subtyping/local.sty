@@ -1,0 +1,101 @@
+\newcommand\REMAINS[1]{\noindent\fcolorbox{red}{yellow}{\parbox{0.98\textwidth}{\textcolor{red}{\textsf{#1}}}}\par}
+% ---- overwriting of gfnalg ----
+\def\gfnalg@color#1{\textcolor[rgb]{0.3,0.3,0.3}{#1}}
+\def\gfnalg@tokenstyle#1{\gfnalg@color{\underline{#1}}}
+\def\substempty{\varnothing}
+% ---- addition to gfnsynt ----
+\newsyntax{0}\termaccess[2]{\syntaxarg{1}{\termparen}{#1}\mathord{\termsynt{\#}}#2}
+\newsyntax{0}\termmodify[3]{\termsynt{\termletter{modify}}\ \syntaxarg{0}{\termparen}{#1}\ #2\ \syntaxarg{0}{\termparen}{#3}}
+\newsyntax{2}\termrecord[1]{%
+  \mathopen{\termsynt{\{}}\local@termrecord#1|\local@endofargument{\local@fieldandterm}{\termsynt}\mathclose{\termsynt{\}}}}
+\newsyntax{2}\tyrecord[1]{%
+  \mathopen{\tysynt{\{}}\local@termrecord#1|\local@endofargument{\local@fieldandtype}{\tysynt}\mathclose{\tysynt{\}}}}
+\newsyntax{2}\kdrecord[1]{%
+  \mathopen{\tysynt{\{\hspace{-0.375em}\{}}%
+    \local@termrecord#1|\local@endofargument{\local@fieldandtype}{\tysynt}\mathclose{\tysynt{\}\hspace{-0.375em}\}}}}
+\def\local@fieldandterm#1,#2\local@endofargument{#1\mathord{\termsynt{=}}\ #2}
+\def\local@fieldandtype#1,#2\local@endofargument{#1\mathbin{\tysynt{:}}#2}
+\def\local@termrecord#1|#2\local@endofargument#3#4{%
+  \expandafter\if\expandafter*\expandafter\gfnsynt@car\string#1\gfnsynt@endofargument
+    \gfnsynt@cdr#1\gfnsynt@endofargument
+  \else
+    #3#1\local@endofargument
+    %\local@showfordebug{#1}%
+ \fi
+  \ifx\gfnsynt@unique#2\gfnsynt@unique\else\mathpunct{#4{,}}\ \local@termrecord#2\local@endofargument{#3}{#4}\fi
+}
+\newsyntax{0}\termtypeabskinded[3]{\termsynt{\termletter{\rmLambda}}#1\mathrel{:}#2\mathpunct{\termsynt{.}} \syntaxarg{0}{\termparen}{#3}}
+%\def\newstyledsymbol#1#2#3{\def#1{#2{#3}}}
+\newstyledsymbol\termc\termmeta{c}
+\newstyledsymbol\terme\termmeta{e}
+\newstyledsymbol\termr\termmeta{r}
+\newstyledsymbol\termx\termmeta{x}
+\newstyledsymbol\termy\termmeta{y}
+\newstyledsymbol\termM\termmeta{M}
+\newstyledsymbol\tyb\tymeta{b}
+\newstyledsymbol\tyalpha\tymeta{\alpha}
+\newstyledsymbol\tybeta\tymeta{\beta}
+\newstyledsymbol\tytau\tymeta{\tau}
+\newstyledsymbol\tysigma\tymeta{\sigma}
+\newstyledsymbol\kdkappa\tymeta{\kappa}
+\newcommand\tyenvG{\Gamma}
+\newcommand\kdenvK{K}
+\newcommand\kdU{\tysynt{\mathsf{U}}}
+\newcommand\overwrite[3]{#1\sqbracket{#2\mapsto#3}}
+% ---- ----
+\newcommand\fieldsynt[1]{\text{\textcolor[rgb]{0.1,0.5,0.1}{$\mathtt{#1}$}}}
+\newcommand\fieldmeta[1]{\text{\textcolor[rgb]{0.1,0.5,0.3}{$#1$}}}
+\newstyledsymbol\fieldl\fieldmeta{\ell}
+\def\local@showfordebug#1{\local@showfordebugsub#1\local@endofargument}
+\def\local@showfordebugsub#1#2\local@endofargument{%
+  [\string#1]%
+  \ifx\gfnsynt@unique#2\gfnsynt@unique\else\local@showfordebugsub#2\local@endofargument\fi}
+\newcommand\subty{\mathrel{<:}}
+\newcommand\funcname[1]{\text{\textsc{#1}}}
+\newcommand\appsubst[2]{#1#2}
+\newcommand\eqcnt[2]{#1\mathrel{\smash{\overset{?}{=}}}#2}
+\newcommand\typing[3]{#1\mathrel{\vdash}#2\mathrel{:}#3}
+\newcommand\typingkd[4]{#1\mathrel{|}#2\mathrel{\vdash}#3\mathrel{:}#4}
+\newcommand\kinding[3]{#1\mathrel{\vdash}#2\mathrel{::}#3}
+\newcommand\Dashv{\mathrel{\text{\reflectbox{$\vDash$}}}}
+\newcommand\consistent[2]{#1\mathrel{\Dashv}#2}
+\newcommand\redrel{\mathrel{\longrightarrow}}
+\newcommand\subst[3]{\sqbracket{#1/#2}#3}
+\newcommand\mathletin[3]{\mathrm{let}\ #1\defeq #2\ \mathrm{in}\ #3}
+\newcommand\defsynteq{\mathrel{:\equiv}}
+%\newcommand\kdintersect{\mathbin{\Hat{\cap}}}
+\newcommand\kdunion{\mathbin{\Hat{\Hat{\cup}}}}
+\newcommand\hR{\Hat{R}}
+\newcommand\hhR{\Hat{\Hat{R}}}
+% ---- sets ----
+\newcommand\setstyle[1]{\mathbf{#1}}
+\newcommand\setBaseType{\setstyle{BaseType}}
+\newcommand\setTypeVar{\setstyle{TypeVar}}
+\newcommand\setKind{\setstyle{Kind}}
+\newcommand\setField{\setstyle{Field}}
+\newcommand\setVar{\setstyle{Var}}
+\newcommand\setConst{\setstyle{Const}}
+\newcommand\synteq{\equiv}
+\newcommand\setType{\setstyle{Type}}
+\newcommand\setPolyType{\setstyle{PolyType}}
+\newcommand\setTerm{\setstyle{Term}}
+\newcommand\FreeTypeVarOf[1]{\app{\mathrm{FTV}}{#1}}
+\newcommand\ConstToType{\mathcal{C}}
+% ---- ----
+\newcommand\arrangehorizontally[2]{%
+  \begin{center}%
+  \vspace{-1em}%
+    \local@arrangehorizontally#1|\local@punct#2|\local@endofargument
+  \vspace{-1em}%
+  \end{center}%
+}
+\long\def\local@arrangehorizontally#1|#2\local@punct#3|#4\local@endofargument{%
+  \parbox{#1}{\centering#3}%
+  \ifx\local@unique#2\local@unique
+    \ifx\local@unique#4\local@unique\else
+      \message{illegal parameter number of \string\arrangehorizontally.}%
+    \fi
+  \else
+    \local@arrangehorizontally#2\local@punct#4\local@endofargument
+  \fi
+}

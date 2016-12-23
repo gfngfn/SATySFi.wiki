@@ -1,0 +1,17 @@
+\document(|
+  title= `Sample Document`;
+  author= `@bd_gfngfn`;
+
+  html-lang= `ja`;
+  html-style-sheet= [`stylesheets/style.css`; `stylesheets/decoration.css`];
+
+  latex-class-file= (`jsarticle`, [`a4paper`]);
+  latex-packages= [
+    (`fontenc`, [`T1`]);
+    (`lmodern`, []);
+    (`graphicx`, [`dvipdfmx`]);
+    (`xcolor`, [`dvipdfmx`]);
+  ];
+|){
+  Main Text
+}
