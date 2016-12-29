@@ -1,6 +1,8 @@
-\documentclass[a4paper]{jsarticle}
+\documentclass[dvipdfmx,a4paper]{jsarticle}
   \usepackage[T1]{fontenc}
   \usepackage{lmodern}
+  \usepackage{etex}
+  \usepackage[dvipdfmx,setpagesize=false]{hyperref}
   \usepackage{amsmath}
   \usepackage{amssymb}
   \usepackage{bm}
@@ -77,7 +79,8 @@
       \indent
         非負整数を\newwordjaen{自然数}{natural number}と呼び，自然数全体からなる集合を \(\setN\)，正整数全体からなる集合を \(\setNpos\) と書きます．
         また \(n \in \setN\) に対して \(\Natleq{n} \defeq \setprnsep{i \in \setNpos}{i \leq n}\) とします．特に \(\Natleq{0} = \varnothing\) です．
-        二項関係 \(f \subseteq A \times B\) のうち \(\forallin{a}{A}{\existsin{b}{B}{\seqprn{a, b} \in f}}\) を満たすものを
+        二項関係 \(f \subseteq A \times B\) のうち集合として有限集合であり，かつ
+        \(\forallin{a}{A}{\existsin{b}{B}{\seqprn{a, b} \in f}}\) を満たすものを
         \(A\) から \(B\) への\newword{有限部分写像}と呼び，これを \(\parfuncdoms{f}{A}{B}\) と表すことにします%
         \footnote{上半分の矢印は一般的には有限とは限らない部分函数を指して用いる記法ですが，
                   この文書では定義域が有限のものに対してしか扱わないので同一の記法を使い回してしまうことにします．}．
@@ -120,8 +123,7 @@
         (\ref{item:problem-by-dimension}) の例として，
         色指定のない，中心 \(\seqprn{x, y}\)，半径 \(r\) の円を組 \(\termtuple{\termx|\termy|\termr}\) で表し，
         色指定 \(c\) のある円を組 \(\termtuple{\termx|\termy|\termr|\termc}\) で表すことを考えます．
-        このとき，円の中心を取り出す函数を実装しようとすることを考えます．
-        色指定は全く関係のない処理であるはずですが，
+        このとき，円の中心を取り出す函数を実装しようとすると，色指定は全く関係のない処理であるはずですが，
         {%(local environment)
           \newcommand\synt[1]{\termsynt{\mathtt{#1}}}%
           \newcommand\termindent{\hspace{2em}}%
@@ -140,7 +142,7 @@
               }{}
           \end{align*}
           という具合に処理を別々に書かねばなりません．
-          勿論，「このようなデータ構造で円と色指定つきの円を扱おうとすることが根本的に適切でない」という指摘も可能で，
+          勿論「このようなデータ構造で円と色指定つきの円を扱おうとすることが根本的に適切でない」という指摘も可能で，
           この場合は
           色指定のない円を \(\termtuple{\termtuple{\termx|\termy}|\termr|\synt{None}}\)，
           色指定つきの円を \(\termtuple{\termtuple{\termx|\termy}|\termr|\termappseq{\synt{Some}|\termc}}\)
@@ -159,7 +161,7 @@
       \indent
         レコードを用いると，上で挙げた例は \(\termtuple{\termx|\termy|\termc}\) と \(\termtuple{\termx|\termy|\termr|\termc}\) の代わりに
         \(\termrecord{\fieldsynt{x},\termx|\fieldsynt{y},\termy|\fieldsynt{r},\termr}\) および
-        \(\termrecord{\fieldsynt{x},\termx|\fieldsynt{y},\termy|\fieldsynt{r},\termr|\fieldsynt{c},\termc}\) で表現でき，これに対する操作は
+        \(\termrecord{\fieldsynt{x},\termx|\fieldsynt{y},\termy|\fieldsynt{r},\termr|\fieldsynt{c},\termc}\) で表現でき，これらに対する操作は
         {%(local environment)
           \newcommand\synt[1]{\termsynt{\mathtt{#1}}}%
           \newcommand\termindent{\hspace{2em}}%
@@ -169,7 +171,7 @@
                 \termtuple{\termaccess{\synt{circ}}{\fieldsynt{x}}|\termaccess{\synt{circ}}{\fieldsynt{y}}}}{}
           \end{align*}
         }%(/local environment)
-        と共通に扱えるのです．
+        という具合に共通に扱えるのです．
       \par
     \subsection{レコードを含む構文と多相型システム}
       \indent
@@ -268,7 +270,20 @@
 %        多相的な操作を実現するためです．
 %      \par
       \indent
-        操作的意味論は通常の\newwordjaen{値呼び戦略}{call-by-value strategy}です．
+        評価戦略が型つけに影響することはありませんが，操作的意味論は通常の\newwordjaen{値呼び戦略}{call-by-value strategy}を想定しています．
+%        \begin{align*}
+%          \defbyBNF{\termV}{
+%              \termappseq{\termc|\termV|\cdots|\termV} | \termappseq{\termx|\termV|\cdots|\termV}
+%            | \termabstyped{\termx}{\tytau}{\termM} | \termrecord{\fieldl,\termV|*\ldots|\fieldl,\termV}
+%          }
+%        \\
+%          \defbyBNF{\termContext}{
+%              \termhole | \termappseq{\termContext|\termM} | \termappseq{\termV|\termContext}
+%            | \termlettypedin{\termx}{\tysigma}{\termContext}{\termM}
+%            | \termrecord{\fieldl,\termV|*\ldots|\fieldl,\termContext|*\ldots|\fieldl,\termM}
+%            | \termaccess{\termContext}{\fieldl}
+%          }
+%        \end{align*}
         詳細は省きますが，レコード内でどのフィールドから評価するかの順番については集合 \(\setField\) になんらかの全順序を入れることで決定的に形式化するものとします．
       \par
     \subsection{部分型による型つけ}
@@ -333,7 +348,7 @@
           \tyrecord{*\hR_1} \subty \tyrecord{*\hR_2}
             &\defiff
             \lfland{\dom \hR_2 \subseteq \dom \hR_1}{%
-              \forallin{\fieldl}{\hR_2}{\app{\hR_1}{\fieldl} \subty \app{\hR_2}{\fieldl}}}
+              \forallin{\fieldl}{\dom \hR_2}{\app{\hR_1}{\fieldl} \subty \app{\hR_2}{\fieldl}}}
         \end{align*}
         比較的簡単に確かめられることですが，レコード型に関する部分型は（レコード型に現れるフィールドの順番の入れ替えを区別しない下で）半順序をなします．
         \(\subty\) という不等号 \(<\) めいた記号を用いていますが，内容的には“等号つき”であることに注意してください．
@@ -626,7 +641,7 @@
           \(\tyint\) 型でないと“正常に使えない”ということがわかり，
           \(\termabstyped{\synt{x}}{\tyint}{\synt{x}\mathbin{\synt{+}}\synt{1}}\) と型註釈を“再構築”することができます．
         }%(/local environment)
-        このように，型註釈がなり場合にも，項の中に現れるいくつもの“満たしていないと正常ではない条件”から型に関する情報を抽出することができるのです．
+        このように，型註釈がない場合にも，項の中に現れるいくつもの“満たしていないと正常ではない条件”から型に関する情報を抽出することができるのです．
       \par
       \indent
         プログラミング言語の仕様を決めて実装するにあたって，変数ごとにプログラマに型註釈をつけることを要求するのは，明らかにスマートではないでしょう%
@@ -649,6 +664,7 @@
       \indent
         このときに抽出される制約は\newword{等式制約}と呼ばれ，型変数を含む2つの型 \(\tytau_1\)，\(\tytau_2\) は等しいはずであるという等式
         \(\eqcnt{\tytau_1}{\tytau_2}\) の有限個の集まりで表されます．
+        \(\eqcnt{\tytau_1}{\tytau_2}\) は“数学的には”単なる組 \(\seqprn{\tytau_1, \tytau_2}\) であり，したがって \(\eqcnt{}{}\) は“区切り記号”です．
         そしてこの等式制約を変形し，最終的に \(\eqcnt{\tyalpha_1}{\tytau_1}, \ldots, \eqcnt{\tyalpha_n}{\tytau_n}\)
         という形にすることで，結局各型変数 \(\tyalpha_1, \ldots, \tyalpha_n\) はどんな型であるべきなのかを得ることができます．
         このような制約解消の過程は\newwordjaen{単一化}{unification}と呼ばれます．
@@ -877,11 +893,11 @@
     \clearpage
     \subsection{Macrodownへの組み込み}
       \indent
-        Macrodownは，ユーザがマクロをML風の構文で簡単に定義して扱える，静的型システムの備わった比較的軽量なマークアップ言語です．
+        \newword{Macrodown}は，ユーザがマクロをML風の構文で簡単に定義して扱える，静的型システムの備わった比較的軽量なマークアップ言語です．
         適切なマクロ設計によりHTMLファイルや\LaTeX など様々な言語へと文書ファイルを変換できることができ，抽象化されたメタなマークアップ言語であるといえます．
         GitHubリポジトリ：
         \begin{center}
-          \texttt{http://github.com/gfngfn/Macrodown.git}
+          \href{http://github.com/gfngfn/Macrodown.git}{\texttt{http://github.com/gfngfn/Macrodown.git}}
         \end{center}
         で公開しており，2016年12月現在も積極的に改良を重ねています．
         さて，実用的要請からこの言語にレコードを加えることを考え，折角なら構造的部分型と有界量化を実現しようということで実装してみました．
@@ -934,7 +950,7 @@
       その実装をMacrodownという言語の型システムに組み込んだことを簡単に報告しました．
     \par
   \begin{thebibliography}{99}
-    \bibitem{bib:ohori-record-calculus} Atushi Ohori. A polymorphic record calculus and its compilation.
+    \bibitem{bib:ohori-record-calculus} Atsushi Ohori. A polymorphic record calculus and its compilation.
       \textit{ACM Transactions on Programming Languages}, vol. 17, no. 6, 844--895, 1995.
     \bibitem{bib:basic-theory-of-pl} 大堀 淳．プログラミング言語の基礎理論．情報数学講座（全15巻）第9巻．共立出版，1997.
     \bibitem{bib:tapl-en} Benjamin C. Pierce. \textit{Types and Programming Languages}. The MIT Press, 2002.
