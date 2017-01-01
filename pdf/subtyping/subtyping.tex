@@ -79,9 +79,9 @@
       \indent
         非負整数を\newwordjaen{自然数}{natural number}と呼び，自然数全体からなる集合を \(\setN\)，正整数全体からなる集合を \(\setNpos\) と書きます．
         また \(n \in \setN\) に対して \(\Natleq{n} \defeq \setprnsep{i \in \setNpos}{i \leq n}\) とします．特に \(\Natleq{0} = \varnothing\) です．
-        二項関係 \(f \subseteq A \times B\) のうち集合として有限集合であり，かつ
-        \(\forallin{a}{A}{\existsin{b}{B}{\seqprn{a, b} \in f}}\) を満たすものを
-        \(A\) から \(B\) への\newword{有限部分写像}と呼び，これを \(\parfuncdoms{f}{A}{B}\) と表すことにします%
+        二項関係 \(f \subseteq A \times B\) のうち集合として有限集合であって
+        \(\forallin{a}{A}{\forallin{b_1|b_2}{B}{\lflimpl{\lfland{\seqprn{a, b_1} \in f}{\seqprn{a, b_2} \in f}}{b_1 = b_2}}}\)
+        を満たすものを \(A\) から \(B\) への\newword{有限部分写像}と呼び，これを \(\parfuncdoms{f}{A}{B}\) と表すことにします%
         \footnote{上半分の矢印は一般的には有限とは限らない部分函数を指して用いる記法ですが，
                   この文書では定義域が有限のものに対してしか扱わないので同一の記法を使い回してしまうことにします．}．
         有限部分写像 \(\parfuncdoms{f}{A}{B}\) に対して
@@ -101,6 +101,13 @@
         で \(\parfuncdoms{\overwrite{f}{a}{b}}{A}{B}\) を定義します．
         つまり \(\overwrite{f}{a}{b}\) は \(a \in \dom f\) のときは“\(f\) を \(a\) に関してだけ上書きしたもの”，
         \(a \not\in \dom f\) のときは“\(f\) に \(a\) と \(b\) の対応づけを追加したもの”に相当します．
+      \par
+      \indent
+        構文の定義には\newwordjaen{Backus--Naur記法}{Backus--Naur form, BNF}を用います．
+        また，メタ変数 \(\termx\) が集合 \(S\) を動くことを \(\termx \BNFin S\) と書くことにします．
+        BNFで定義された集合に於ける\newwordjaen{構文的等価}{syntactic equality}は
+        “指す値が等しいわけではない”ことを強調して \(\synteq\) で書きますが，“数学的には”完全に \(=\) と同等です．
+        定義用の等号 \(\defeq\) も構文に関しては \(\defsynteq\) とします．
       \par
   \section{準備}
   \label{sect:preliminaries}
@@ -438,7 +445,7 @@
           \subst{\tytau}{\tyalpha}{\tyrecord{\fieldl_1,\tytau_1|*\ldots|\fieldl_n,\tytau_n}} &\defsynteq
             \tyrecord{\fieldl_1,\subst{\tytau}{\tyalpha}{\tytau_1}|*\ldots|\fieldl_n,\subst{\tytau}{\tyalpha}{\tytau_n}}
         \end{align*}
-        また，\(\FreeTypeVarOf{\tyenvG}\) は型環境 \(\tyenvG\) に出現する型変数全体からなる集合であり，形式的には以下のように定義されます：
+        また，\(\FreeTypeVarOf{\tyenvG}\) は型環境 \(\tyenvG\) に出現する束縛されていない型変数全体からなる集合であり，形式的には以下のように定義されます：
         \begin{align*}
           \FreeTypeVarOf{\tyenvG} &\defeq \bigcup \setprnsep{\FreeTypeVarOf{\tysigma}}{\paren{\mapcnt{\termx}{\tysigma}} \in \tyenvG}
         \\
@@ -541,7 +548,7 @@
         を満たすものを\newwordjaen{種環境}{kind environment}と呼ぶことにします．
         この種環境を用いて定義された型つけ規則が図~\ref{fig:typing-with-kindenv}です．
         ただし，規則中に現れる三項関係 \(\kinding{\kdenvK}{\tytau}{\kdkappa}\) は，
-        項や型と同様に，レコードの形の種については \(\parfuncdoms{\hhR}{\setField}{\setKind}\) を用いて
+        項や型と同様に，レコードの形の種については \(\parfuncdoms{\hhR}{\setField}{\setType}\) を用いて
         \(\kdrecord{*\hhR}\) と書くとして，\(\tytau\) と \(\kdkappa\) の構造により以下のように定義されます：
         \begin{align*}
           \kinding{\kdenvK}{\tytau}{\kdU} &\defiff
@@ -631,7 +638,7 @@
             \termc | \termx | \termappseq{\terme|\terme} | \termabs{\termx}{\terme}
 %          |* \termfix{\termx}{\terme} | \termifthenelse{\terme}{\terme}{\terme}
           |* \termletin{\termx}{}{\terme}{\terme}
-          |* \termrecord{\fieldl,\terme|*\cdots|\fieldl,\terme} | \termaccess{\terme}{\fieldl} | \termmodify{\terme}{\fieldl}{\terme}
+          |* \termrecord{\fieldl,\terme|*\cdots|\fieldl,\terme} | \termaccess{\terme}{\fieldl}% | \termmodify{\terme}{\fieldl}{\terme}
           }
         \end{align*}
         {%(local environment)
