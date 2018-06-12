@@ -69,10 +69,24 @@ demo.satyをコンパイルするための手順を示します。
 
   * [SATySFi Playground](http://satysfi-playground.tech/) (@pandaman64)
 
+## パッケージ
+
+  * [Steamer: presentation in SATySFi](https://github.com/konn/satysfi-steamer) (@konn)
+      * [SATySFiを使ってみた](https://konn-san.com/math/tateyama-18-satysfi.pdf)
+  * [SATySFi's package（stjarticle）](https://github.com/puripuri2100/stjarticle) (@puripuri2100)
+      * [SATySFiの新しい"documentclass"を作ってみた](https://qiita.com/puripuri2100/items/ae99f8f66e6ec89b426a) (Qiita:puripuri2100)
+
 ## 学習用資料
 
 ### 公式ドキュメント
 
 ### その他
 
+  * [SATySFi構文メモ (2018/02/23)](https://gist.github.com/qnighy/951d1ee5a7ee7c8f95bb323e881eaf8a) (GIst:@qnighy)
+
 ## 大喜利
+
+  * [SATySFiでgrassインタプリタできた](https://twitter.com/Yubeshi/status/992644852754989056)
+      * [youz/grasses/SATySFi](https://github.com/youz/grasses/tree/master/SATySFi) (@youz)
+  * [チョットSATySFiで文書を作ってみた](http://d.hatena.ne.jp/zrbabbler/20180211/1518303817)
+  * [今日はアレの日！](http://d.hatena.ne.jp/zrbabbler/20180314/1520982097)
