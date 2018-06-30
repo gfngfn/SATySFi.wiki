@@ -65,6 +65,35 @@ StdJa.document (|
 
 demo.satyをコンパイルするための手順を示します。
 
+ * SATySFiのファイルをダウンロードして解凍します。
+ * `satysfi-logo.jpg`ファイルを用意してdemoフォルダーに入れます。
+ * コンパイルします。
+
+```console
+# satysfi demo.saty
+ ---- ---- ---- ----
+  target file: 'demo.pdf'
+  dump file: 'demo.satysfi-aux' (will be created)
+  parsing 'demo.saty' ...
+  parsing 'stdja.satyh' ...
+...(中略)...
+ ---- ---- ---- ----
+  reading 'demo.saty' ...
+  type check passed. (document)
+ ---- ---- ---- ----
+  evaluating texts ...
+  evaluation done.
+ ---- ---- ---- ----
+  breaking contents into pages ...
+  all cross references were solved.
+ ---- ---- ---- ----
+  embedding fonts ...
+ ---- ---- ---- ----
+  writing pages ...
+ ---- ---- ---- ----
+  output written on 'demo.pdf'.
+```
+
 ## オンラインでSATySFi
 
   * [SATySFi Playground](http://satysfi-playground.tech/) (@pandaman64)
