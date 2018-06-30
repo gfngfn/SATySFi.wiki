@@ -66,7 +66,7 @@ StdJa.document (|
 demo.satyをコンパイルするための手順を示します。
 
  * SATySFiのファイルをダウンロードして解凍します。
- * `satysfi-logo.jpg`ファイルを用意してdemoフォルダーに入れます。
+ * satysfi-logo.jpgファイルを用意してdemoフォルダーに入れます。
  * コンパイルします。
 
 ```console
