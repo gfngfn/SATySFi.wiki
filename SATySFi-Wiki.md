@@ -105,7 +105,7 @@ demo.satyをコンパイルするための手順を示します。
   * [SATySFi's package（stjarticle）](https://github.com/puripuri2100/stjarticle) (@puripuri2100)
       * [SATySFiの新しい"documentclass"を作ってみた](https://qiita.com/puripuri2100/items/ae99f8f66e6ec89b426a) (Qiita:puripuri2100)
   * [Math matrix library for SATySFi](https://github.com/nekketsuuu/satysfi-matrix) (@nekketsuuu)
-      * SATySFiで行列！ [README-ja](https://github.com/nekketsuuu/satysfi-matrix/blob/master/README-ja.md)
+      * [SATySFi 0.0.3 で行列を組版してみた](https://nekketsuuu.github.io/entries/2018/10/12/satysfi-matrix.html)
 
 ## 学習用資料
 
