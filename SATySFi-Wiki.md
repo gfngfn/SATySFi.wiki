@@ -18,7 +18,7 @@ OPAM（OCamlのパッケージマネージャ）を通してSATySFiをビルド�
   * v0.0.3からOPAMのv2.0が必要となります。
   * もし`opam init`においてシェル設定（`.profile`等）への書込を行わなかった場合、シェル起動ごとに``eval `opam env` ``の実行が必要です。
 
-[OPAM を使ったインストール方法]: (https://github.com/gfngfn/SATySFi/blob/master/README-ja.md#opam-%E3%82%92%E4%BD%BF%E3%81%A3%E3%81%9F%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E6%96%B9%E6%B3%95)
+[OPAM を使ったインストール方法]: https://github.com/gfngfn/SATySFi/blob/master/README-ja.md#opam-%E3%82%92%E4%BD%BF%E3%81%A3%E3%81%9F%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E6%96%B9%E6%B3%95
 
 ### Homebrewでインストール（macOS）
 
@@ -34,7 +34,7 @@ $ brew install --HEAD nyuichi/satysfi/satysfi
 
 ※v0.0.3。
 
-[matsud224/satysfi-unofficial]: (https://packagecloud.io/matsud224/satysfi-unofficial)
+[matsud224/satysfi-unofficial]: https://packagecloud.io/matsud224/satysfi-unofficial
 
 ### SATySFi for Windows
 
@@ -50,8 +50,8 @@ $ brew install --HEAD nyuichi/satysfi/satysfi
   * Windows Subsystem for Linux（WSL）上に構築したLinux環境に、通常通りSATySFiをインストールする。
   * Dockerを利用する。
 
-[SATySFi for Windows]: (https://github.com/qnighy/satysfi-cross-windows)
-[SATySFi for Windows を作った]: (https://qnighy.hatenablog.com/entry/2018/03/18/220000)
+[SATySFi for Windows]: https://github.com/qnighy/satysfi-cross-windows
+[SATySFi for Windows を作った]: https://qnighy.hatenablog.com/entry/2018/03/18/220000
 
 ### Docker
 
@@ -79,8 +79,8 @@ $ brew install --HEAD nyuichi/satysfi/satysfi
 
     ※ビルドした時点の最新版になる。
 
-[pandaman64/satysfi]: (https://hub.docker.com/r/pandaman64/satysfi/)
-[Docker container that can do SATySFi]: (https://gist.github.com/zr-tex8r/bf38067a0d302eba5ab52acb8c0f9f30)
+[pandaman64/satysfi]: https://hub.docker.com/r/pandaman64/satysfi/
+[Docker container that can do SATySFi]: https://gist.github.com/zr-tex8r/bf38067a0d302eba5ab52acb8c0f9f30
 
 ## 最初の一歩
 
