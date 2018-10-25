@@ -65,22 +65,16 @@ $ brew install --HEAD nyuichi/satysfi/satysfi
 
   * [Docker container that can do SATySFi]（Gist:zr-tex8r）
 
-    準備：ダウンロードしたDockerfileだけを置いたディレクトリに移動して、以下を実行してコンテナをビルドする。
-
-    ```text
-    docker build -t mysatysfi .
-    ```
-
-    後は次のコマンドでSATySFiを起動できる。
-
-    ```text
-    docker run --rm -it -v "(現在ディレクトリ):/home/opam/work" mysatysfi satysfi (引数...)
-    ```
-
     ※ビルドした時点の最新版になる。
 
 [pandaman64/satysfi]: https://hub.docker.com/r/pandaman64/satysfi/
 [Docker container that can do SATySFi]: https://gist.github.com/zr-tex8r/bf38067a0d302eba5ab52acb8c0f9f30
+
+## オンラインでSATySFi
+
+  * [SATySFi Playground]（@pandaman64）
+
+[SATySFi Playground]: http://satysfi-playground.tech/
 
 ## 最初の一歩
 
@@ -131,40 +125,10 @@ StdJa.document (|
 
 ### デモ文書(demo.saty)をコンパイルする
 
-demo.satyをコンパイルするための手順を示します。
+最初の文書が無事コンパイルできました。次は、SATySFiプロジェクトが用意しているデモ文書をコンパイルしてみましょう。
 
- * SATySFiのファイルをダウンロードして解凍します。
- * satysfi-logo.jpgファイルを用意してdemoフォルダーに入れます。
- * コンパイルします。
+  * [[デモ文書をコンパイルする]]
 
-```console
-# satysfi demo.saty
- ---- ---- ---- ----
-  target file: 'demo.pdf'
-  dump file: 'demo.satysfi-aux' (will be created)
-  parsing 'demo.saty' ...
-  parsing 'stdjabook.satyh' ...
-...(中略)...
- ---- ---- ---- ----
-  reading 'demo.saty' ...
-  type check passed. (document)
- ---- ---- ---- ----
-  evaluating texts ...
-  evaluation done.
- ---- ---- ---- ----
-  breaking contents into pages ...
-  all cross references were solved.
- ---- ---- ---- ----
-  embedding fonts ...
- ---- ---- ---- ----
-  writing pages ...
- ---- ---- ---- ----
-  output written on 'demo.pdf'.
-```
-
-## オンラインでSATySFi
-
-  * [SATySFi Playground](http://satysfi-playground.tech/) (@pandaman64)
 
 ## パッケージ
 
@@ -177,14 +141,51 @@ demo.satyをコンパイルするための手順を示します。
 
 ## 学習用資料
 
-### 公式ドキュメント
+※以下の記事にも情報がよくまとめられています。
 
-### その他
+  * [SATySFiに関すること]（Qiita:puripuri2100）
+
+[SATySFiに関すること]: https://qiita.com/puripuri2100/items/a63e0c48f245dfcb0446
+
+### The SATySFibook（公式マニュアル）
+
+SATySFiの公式のマニュアルは『The SATySFibook』という書籍です。
+
+現在、オンラインショップの「[BOOTH]」にて販売されています。
+
+  * [The SATySFibook - gfnbooth]（BOOTH:gfnbooth）
+
+なお、gfn氏により、以下の情報（[出典][技術書典｜ヤバイテックトーキョー]）が発表されています。
+
+>   ※ おおよそ同内容の文書を11月上旬頃にWeb上で無償公開する予定ですので，その点につきましてはご了承ください．
+
+[BOOTH]: https://booth.pm/ja
+[The SATySFibook - gfnbooth]: https://booth.pm/ja/items/1046747
+[技術書典｜ヤバイテックトーキョー]: https://techbookfest.org/event/tbf05/circle/26720001
+
+### その他の公式ドキュメント
+
+レポジトリにあるテキスト文書：
+
+  * [README-ja](/gfngfn/SATySFi/blob/master/README-ja.md)／[README](/gfngfn/SATySFi/blob/master/README.md)
+  * [使用方法](/gfngfn/SATySFi/blob/master/memo-ja-how-to-use.md)
+  * [CHANGELOG](/gfngfn/SATySFi/blob/master/CHANGELOG.md)
+
+レポジトリの`doc/`以下にあるSATySFi文書：  
+※[y-yu氏のレポジトリ][y-yu/SATySFi-docs]で組版されたPDF文書を見ることができます。
+
+  * doc-lang.saty： SATySFi言語仕様
+  * doc-primitives.saty： SATySFiの基本型とプリミティヴ
+  * math1.saty： Math Test
+
+[y-yu/SATySFi-docs]: https://github.com/y-yu/SATySFi-docs
+
+### 公式以外の文献
 
   * [SATySFi構文メモ (2018/02/23)](https://gist.github.com/qnighy/951d1ee5a7ee7c8f95bb323e881eaf8a) (GIst:@qnighy)
   * [【2017年度未踏／No.2】型による静的検証能力の高い組版システムの開発](https://www.youtube.com/watch?time_continue=1&v=VPJCneHFyNM) (YouTube:ipajp)
 
-## 大喜利
+## いろいろやろうぜ／大喜利
 
   * [SATySFiでgrassインタプリタできた](https://twitter.com/Yubeshi/status/992644852754989056)
       * [youz/grasses/SATySFi](https://github.com/youz/grasses/tree/master/SATySFi) (@youz)
