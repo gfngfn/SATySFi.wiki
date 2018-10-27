@@ -29,7 +29,7 @@ StdJa.document (|
 ```
 
 ```console
-# satysfi hello.saty
+$ satysfi hello.saty
  ---- ---- ---- ----
   target file: 'hello.pdf'
   dump file: 'hello.satysfi-aux' (will be created)
