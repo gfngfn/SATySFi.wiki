@@ -144,8 +144,10 @@ StdJa.document (|
 ※以下の記事にも情報がよくまとめられています。
 
   * [SATySFiに関すること]（Qiita:puripuri2100）
+  * [SATySFi My Soul] (@nekketsuuu)
 
 [SATySFiに関すること]: https://qiita.com/puripuri2100/items/a63e0c48f245dfcb0446
+[SATySFi My Soul]: https://nekketsuuu.github.io/satysfi-my-soul/
 
 ### The SATySFibook（公式マニュアル）
 
