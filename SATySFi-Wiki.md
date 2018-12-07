@@ -88,9 +88,9 @@ SATySFiの公式のマニュアルは『The SATySFibook』という書籍です�
 
   * [The SATySFibook - gfnbooth]（BOOTH:gfnbooth）
 
-なお、gfn氏により、以下の情報（[出典][技術書典｜ヤバイテックトーキョー]）が発表されています。
+**電子書籍版(PDF)が公開されました！** 詳細は以下のページをご覧ください。
 
->   ※ おおよそ同内容の文書を11月上旬頃にWeb上で無償公開する予定ですので，その点につきましてはご了承ください．
+  * [[The SATySFi​book Web公開版 第1版]]
 
 [BOOTH]: https://booth.pm/ja
 [The SATySFibook - gfnbooth]: https://booth.pm/ja/items/1046747
