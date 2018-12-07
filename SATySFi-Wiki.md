@@ -1,6 +1,7 @@
 **皆で一緒にサティスファイ！**
 
-えっ、Macrodown……？ 何ソレ？
+🎄[SATySFi Advent Calendar 2018](https://adventar.org/calendars/3418)🎄開催中！  
+💁 **まだまだ参加者募集中です！** 💁
 
 ## インストールする
 SATySFiはLinux/macOS/Windows等のOSにインストールできます。
