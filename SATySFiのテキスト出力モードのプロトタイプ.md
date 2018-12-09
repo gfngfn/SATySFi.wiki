@@ -1,5 +1,5 @@
 <!-- (|
-  title = {[WIP] SATySFiのテキスト出力モードのプロトタイプ};
+  title = {SATySFiのテキスト出力モードのプロトタイプ};
   author = {gfn};
 |) -->
 
@@ -27,7 +27,7 @@ $ satysfi 〈f_in:入力文書ファイル名〉 -o 〈f_out:出力先PDFファ�
 $ satysfi --text-mode 〈ss:形式指定文字列〉 〈f_in:入力文書ファイル名〉 -o 〈f_out:出力先テキストファイル名〉
 ```
 
-`〈形式指定文字列〉` はコンマ区切りで形式を与えるもので，例えば `"html"` とか `"jsarticle,platex,latex,tex"` のような具合の文字列です．仕組みは後述しますが，より限定的な形式ほど手前に書きます．なお，通常のPDF出力モードのときと違い，`-o …` は省略できません（PDF出力モードのときは出力ファイル名を省略すると入力文書ファイル名のbasenameに `.pdf` をつけた名前が自動で補われますが，テキスト出力モードでは拡張子を自動で決定する方法を今のところ提供していないので，コマンドラインで必ず与える必要があります）．
+`〈ss〉` はコンマ区切りで形式名称を与えるもので，例えば `"html"` とか `"jsarticle,platex,latex,tex"` のような具合の文字列です．仕組みは後述しますが， “より限定的な形式” ほど手前に書きます．なお，通常のPDF出力モードのときと違い，出力ファイル名の指定 `-o …` は省略できません（PDF出力モードのときは出力ファイル名を省略すると入力文書ファイル名のbasenameに `.pdf` をつけた名前が自動で補われますが，テキスト出力モードでは拡張子を自動で決定する方法を今のところ提供していないので，コマンドラインで必ず与える必要があります）．
 
 # テキスト出力モードでのパッケージの読み込み
 
@@ -39,7 +39,7 @@ $ satysfi --text-mode 〈ss:形式指定文字列〉 〈f_in:入力文書ファ�
 * `〈LIBROOT〉/dist/packages/〈foo〉.satyh-〈s_N〉`
 * `〈LIBROOT〉/dist/packages/〈foo〉.satyg`
 
-をこの優先度で探し，最初に見つかったものをパッケージ `〈foo〉` の実装として読み込みます（ただし `〈LIBROOT〉` は *ライブラリルート* のパスとします．The SATySFi​book 第7章参照）．例えば形式指定文字列が `"jsarticle,platex,latex,tex"` だった場合， `@require: theorem` に対する実装は
+をこの優先度で探し，最初に見つかったものをパッケージ `〈foo〉` の実装として読み込みます（ただし `〈LIBROOT〉` は **ライブラリルート** のパスとします．The SATySFi​book 第7章参照）．例えば形式指定文字列が `"jsarticle,platex,latex,tex"` だった場合， `@require: theorem` に対する実装は
 
 * `〈LIBROOT〉/dist/packages/theorem.satyh-jsarticle`
 * `〈LIBROOT〉/dist/packages/theorem.satyh-platex`
