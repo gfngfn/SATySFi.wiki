@@ -1,5 +1,5 @@
   * [[トップページ|Home]]
-  * [[**The SATySFi​book Web公開版 第1版**]]
+  * **[[The SATySFi​book Web公開版 第1版]]**
   * [[Wiki|SATySFi Wiki]]
       * [[インストール]]
       * [[デモ文書のコンパイル|デモ文書をコンパイルする]]
