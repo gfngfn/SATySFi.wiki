@@ -124,3 +124,7 @@ SATySFiの公式のマニュアルは『The SATySFibook』という書籍です�
       * [youz/grasses/SATySFi](https://github.com/youz/grasses/tree/master/SATySFi) (@youz)
   * [チョットSATySFiで文書を作ってみた](http://d.hatena.ne.jp/zrbabbler/20180211/1518303817)
   * [今日はアレの日！](http://d.hatena.ne.jp/zrbabbler/20180314/1520982097)
+
+## コミュニティ
+
+  * [Slack](https://satysfi.slack.com) 1月18日まで参加有効な招待リンク：https://join.slack.com/t/satysfi/shared_invite/enQtNTA3NzkxNzAwNjEyLWRlOWM0OWMyOWY1MmY4NmM5NGYyYmFhZjZmMWIxODBiNDViNGVjNzc4OTIyYTk3ZTIyOGY5MDA4Y2I3NGFlNTI
