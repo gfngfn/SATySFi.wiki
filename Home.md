@@ -16,6 +16,7 @@
 
   * [[『The SATySFibook』の電子書籍(PDF版)|The SATySFi​book Web公開版 第1版]]が公開されました！（無料）
 
-
+  * Slackのワークスペースが作成されました！  
+    詳しくはこちら→[コミュニティ](SATySFi-Wiki#コミュニティ)
 
 
