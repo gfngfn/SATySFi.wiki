@@ -1,8 +1,5 @@
 **皆で一緒にサティスファイ！**
 
-🎄[SATySFi Advent Calendar 2018](https://adventar.org/calendars/3418)🎄開催中！  
-💁 **まだまだ参加者募集中です！** 💁
-
 ## インストールする
 SATySFiはLinux/macOS/Windows等のOSにインストールできます。
   * [[インストール]]
@@ -119,7 +116,7 @@ SATySFiの公式のマニュアルは『The SATySFibook』という書籍です�
 
 ### このWikiのページ
 
-  * [[SATySFiコマンド一覧]]
+  * [[SATySFiコマンド一覧（仮）]]
   * [[SATySFiによるMarkdown文書からのPDF出力]]
   * [[SATySFiのテキスト出力モードのプロトタイプ]]
   * [[PDFハイパーリンク]]
@@ -129,10 +126,14 @@ SATySFiの公式のマニュアルは『The SATySFibook』という書籍です�
 
   * [SATySFi構文メモ (2018/02/23)](https://gist.github.com/qnighy/951d1ee5a7ee7c8f95bb323e881eaf8a) (GIst:@qnighy)
   * [【2017年度未踏／No.2】型による静的検証能力の高い組版システムの開発](https://www.youtube.com/watch?time_continue=1&v=VPJCneHFyNM) (YouTube:ipajp)
+  * [SATySFiの可換図式パッケージの使い方](http://youz.hatenablog.com/entry/2018/12/11/000000)  
+    標準のcdパッケージの解説。
+  * [SATySFiでフォントを変更する方法](https://qiita.com/puripuri2100/items/e2241588c26d3c5e2ae7)
 
 ## いろいろやろうぜ／大喜利
 
   * [SATySFi Advent Calendar 2018](https://adventar.org/calendars/3418)
+      * [Herokuでも元気に動くSATySFi](https://github.com/hanachin/SATySFiAdventCalendar2018/releases/tag/20181202.0)
       * [SATySFi でイオニア式記数法](https://qiita.com/na4zagin3/items/ae566b888f9a980fc34b)
       * [SATySFiで数式を生成する ～アッカーマン関数編～](http://youz.hatenablog.com/entry/2018/12/06/000000)
       * [SATySFiで数式を生成する ～ラムダ計算編～](http://youz.hatenablog.com/entry/2018/12/13/232909)
