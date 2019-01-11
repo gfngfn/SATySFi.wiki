@@ -69,6 +69,10 @@ $ satysfi hello.saty
       * [SATySFiの新しい"documentclass"を作ってみた](https://qiita.com/puripuri2100/items/ae99f8f66e6ec89b426a) (Qiita:puripuri2100)
   * [Math matrix library for SATySFi](https://github.com/nekketsuuu/satysfi-matrix) (@nekketsuuu)
       * [SATySFi 0.0.3 で行列を組版してみた](https://nekketsuuu.github.io/entries/2018/10/12/satysfi-matrix.html)
+  * [ExDesignクラス](https://github.com/puripuri2100/exdesign)
+      * [SATySFiでカスタマイズが容易なクラスファイルを作成した](https://qiita.com/puripuri2100/items/519e5364297446b7071a)
+  * [regexpパッケージ](https://github.com/hanachin/satysfi-examples/blob/master/regexp.satyh)
+      * [Release Regexp正規表現（しなさい）](https://github.com/hanachin/SATySFiAdventCalendar2018/releases/tag/20181207)
 
 ## 学習用資料
 
@@ -113,13 +117,33 @@ SATySFiの公式のマニュアルは『The SATySFibook』という書籍です�
 
 [y-yu/SATySFi-docs]: https://github.com/y-yu/SATySFi-docs
 
-### 公式以外の文献
+### このWikiのページ
+
+  * [[SATySFiコマンド一覧]]
+  * [[SATySFiによるMarkdown文書からのPDF出力]]
+  * [[SATySFiのテキスト出力モードのプロトタイプ]]
+  * [[PDFハイパーリンク]]
+  * [[SATySFiに多段階計算を入れる構想]]
+
+### その他の文献
 
   * [SATySFi構文メモ (2018/02/23)](https://gist.github.com/qnighy/951d1ee5a7ee7c8f95bb323e881eaf8a) (GIst:@qnighy)
   * [【2017年度未踏／No.2】型による静的検証能力の高い組版システムの開発](https://www.youtube.com/watch?time_continue=1&v=VPJCneHFyNM) (YouTube:ipajp)
 
 ## いろいろやろうぜ／大喜利
 
+  * [SATySFi Advent Calendar 2018](https://adventar.org/calendars/3418)
+      * [SATySFi でイオニア式記数法](https://qiita.com/na4zagin3/items/ae566b888f9a980fc34b)
+      * [SATySFiで数式を生成する ～アッカーマン関数編～](http://youz.hatenablog.com/entry/2018/12/06/000000)
+      * [SATySFiで数式を生成する ～ラムダ計算編～](http://youz.hatenablog.com/entry/2018/12/13/232909)
+      * [SATySFiの標準クラスで長いタイトルを無事に出力する（アレな）方法](https://qiita.com/zr_tex8r/items/b8bcee6d2aff8bee5a12)
+      * [SATySFiでお絵描き](http://youz.hatenablog.com/entry/2018/12/16/000000)
+      * [SATySFiでテントを描くコマンド作った](http://youz.hatenablog.com/entry/2018/12/20/000000)
+      * [SATySFiで複数行コメントの簡単な実現方法について](https://qiita.com/mumum/items/5b9892c4d29594bb75a9)
+      * [SATySFiでTeX関係のロゴ](https://qiita.com/puripuri2100/items/9aac293423fdf48e63eb)
+      * [SATySFiで素敵な文字を出力する](https://qiita.com/zr_tex8r/items/56dee4364b05974d7a54)
+      * [SATySFi で文書作成が容易なクラスファイルを作成した（※ただし画期的）](http://d.hatena.ne.jp/zrbabbler/20181218/1545123628)
+      * [SATySFi で文書作成が容易なMarkdown用のクラスファイルを作成した（※ただし画期的）](https://puripuri2100.hatenablog.com/entry/2018/12/25/000805)
   * [SATySFiでgrassインタプリタできた](https://twitter.com/Yubeshi/status/992644852754989056)
       * [youz/grasses/SATySFi](https://github.com/youz/grasses/tree/master/SATySFi) (@youz)
   * [チョットSATySFiで文書を作ってみた](http://d.hatena.ne.jp/zrbabbler/20180211/1518303817)
