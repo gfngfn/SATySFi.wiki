@@ -11,8 +11,7 @@
 
 ## お知らせ
 
-  * 🎄[SATySFi Advent Calendar 2018](https://adventar.org/calendars/3418)🎄開催中！  
-    💁 **まだまだ参加者募集中です！** 💁
+  * [SATySFi Advent Calendar 2018](https://adventar.org/calendars/3418)は無事に終了しました。
 
   * [[『The SATySFibook』の電子書籍(PDF版)|The SATySFi​book Web公開版 第1版]]が公開されました！（無料）
 
