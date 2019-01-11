@@ -117,6 +117,7 @@ SATySFiの公式のマニュアルは『The SATySFibook』という書籍です�
 ### このWikiのページ
 
   * [[SATySFiコマンド一覧（仮）]]
+  * [[コマンドライン書式]]
   * [[SATySFiによるMarkdown文書からのPDF出力]]
   * [[SATySFiのテキスト出力モードのプロトタイプ]]
   * [[PDFハイパーリンク]]
