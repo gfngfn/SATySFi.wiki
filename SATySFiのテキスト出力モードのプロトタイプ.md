@@ -120,6 +120,7 @@ $ satysfi --text-mode "html" example.saty -o example.html
 ```
 @require: list
 @require: option
+@require: html-base
 
 let concat = List.fold-left (^) ` `
 
