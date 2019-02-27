@@ -12,7 +12,7 @@
 
 # もう少し検討を要するもの
 
-* `load-image` : `string -> image` や `load-pdf-image` : `string -> int -> image` は絶対パスしか受けつけないようにし，相対パスから絶対パスへの変換はプリプロセスの機能で実現する．現状では相対パスは文書ファイルからみた場所として扱われるので，文書本体から切り分けられて別のディレクトリに置いてあるソースファイルから外部ファイルを指定したときに相対パスがそのソースファイルからみた場所にならない．これを改善する意図がある．
+* `load-image` : `string -> image` や `load-pdf-image` : `string -> int -> image` は絶対パスしか受けつけないようにし，相対パスから絶対パスへの変換はプリプロセスの機能で実現する．現状では相対パスは<strike>文書ファイルからみた場所</strike>（訂正： `v0.0.3` まではSATySFiを起動したディレクトリからみた場所， 遅くとも [`introduce-multi-stage` ブランチのmerge](https://github.com/gfngfn/SATySFi/commit/9168e463f9f771f791e9655cc3190703b7d53c15) 以降の `master` では文書ファイルからみた場所）として扱われるので，文書本体から切り分けられて別のディレクトリに置いてあるソースファイルから外部ファイルを指定したときに相対パスがそのソースファイルからみた場所にならない．これを改善する意図がある．
 * `line-break` : `bool -> bool -> context -> inline-boxes -> block-boxes` の第1・第2引数に与える「段落の直前・直後でページ分割してよいか」と `set-paragraph-margin` : `length -> length -> context -> context` で与える「段落の前後にどれだけのマージンを入れるか」とでインターフェイスを統一する．
 * `page-break` に与える情報を整頓する．ヘッダがどうであるとかフッタがどうであるといった具体的な構造を決め打ちした指定方法ではなく，グラフィックスで指定できるようにした方がよさそう．
 * 縦書き・横書きの共存を目的に，型変数とは別に「縦」か「横」のいずれかをとる **行方向変数** (*direction variable*) という概念を用意し，型に加える． 例えば `read-inline` : `forall 'd. context -> inline-text -> inline-boxes['d]`．
