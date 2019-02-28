@@ -20,3 +20,4 @@
 * `script` 型を廃止し，各UnicodeコードポイントごとにどのOpenTypeのScriptTagに関連づけるかのテーブルをcontextに保持させる．フォント設定（とこれを機に新たに導入する **言語設定**）はScriptTagごとに行なう．ただし，OpenTypeのScriptTagとUnicode Script Propertyは互換性がないらしい（前者の方が時代的に先行）ので `unidata/Script.txt` をデフォルトのテーブルとして使うには多少難がある．
 * 複数行にまたがる場合の文字列リテラル（コード例などに使われる）のインデントを処理系側で削らないようにする．除去したい場合はパッケージレヴェルで除去すればよいため．ただし，先頭の改行を除去するかどうかなどのコーナーケースについてよく検討する必要がある．また，プリミティヴ `split-into-lines` : `string -> string list` は廃止し，パッケージレヴェルに落とす．
 * 文字列リテラルに関して，現在は空白を除去しない場合に `#` を，除去する場合に何もつけないという記法をとっているが，これを逆にする．空白を除去したい場合の方が少ないため．ただし，空文字列が ``#` `#`` という長ったらしい書き方になってしまうので，代替案を考える．一般的なプログラミング言語に見られる二重引用符による文字列リテラル `"…"` を導入する？
+* `math-paren` : `paren -> paren -> math -> math` の `paren = length -> length -> length -> length -> color -> inline-boxes * (length -> length)` を `paren = context -> inline-boxes * (length -> length)` に改める．
