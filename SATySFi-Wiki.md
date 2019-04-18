@@ -154,6 +154,6 @@ SATySFiの公式のマニュアルは『The SATySFibook』という書籍です�
 ## コミュニティ
 
   * [Slack](https://satysfi.slack.com)  
-   参加はこちら→[3月10日頃まで参加有効な招待リンク](https://join.slack.com/t/satysfi/shared_invite/enQtNTQ5MDE3MzYxMzM0LWRjYzFlOTJlZWMwNzRkOTg1ZmJjMDU2MGVmNDg3MWYxYzYyMWNiZjkwZWM1MmY1MDQ5NTYxNjFhN2U5MzA1NjI)
+   参加はこちら→[5月18日頃まで参加有効な招待リンク](https://join.slack.com/t/satysfi/shared_invite/enQtNjEyMTM3MDk2NzczLTUxNjBiNmJjY2Y2ODQ3OWZkYjMzYzE5NjFkMDZhOThiNjU0OTQ2MDg4MTI0Mjk2ZjYzOTkyMDdiMGYyZmNiNjk)
    もしくは、[puripuri2100のTwitter](https://twitter.com/puripuri2100)のDMにメッセージを送ってください
 
