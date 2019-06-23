@@ -1,7 +1,7 @@
 
 [Satyrographos]は、SATySFi用の仮設のパッケージマネージャです。
 
-仮設であるため、「実際のパッケージの管理の処理はOPAMに任せて、『OPAMのパッケージ』として既にインストールされたSATySFiのパッケージファイルを、SATySFiのライブラリルート（`~/.satysfi`）以下に配置する」という設計になっています。
+仮設であるため、「実際のパッケージの管理の処理はOPAMに任せて、『OPAMのパッケージ』として既にインストールされたSATySFiのパッケージファイルを、SATySFiのライブラリルート（デフォルトでは `~/.satysfi`）以下に配置する」という設計になっています。
 
 [Satyrographos]: https://github.com/na4zagin3/satyrographos
 
@@ -36,11 +36,15 @@ Simple SATySFi Package Manager
 
 ### “satyrographos install”― ライブラリルートへの配置
 
-`satyrographos install`を実行すると、以下のディレクトリにある全てのファイルについて、そのリンクを`~/.satysfi/dist`の対応する場所に配置します。
+`satyrographos install`を実行すると、以下のディレクトリにある全てのファイルについて、そのリンクを`~/.satysfi/dist`の対応する場所（環境変数`SATYSFI_RUNTIME`が設定されていた場合には `$SATYSFI_RUNTIME/dist`以下）に配置します。
 
   * `~/.opam/OCamlバージョン/share/satysfi/任意の名前`
 
 ※`~/.satysfi/dist`は完全に新しい内容に上書きされます。
+
+※ハッシュファイル`hash/*.satysfi-hash`は各々中身が統合されます。
+
+Mac OS X や Linux 等、fontconfig を用いている環境においては、`-system-font-prefix <system-font-name-prefix>`オプションにより、システムのフォントが SATySFi から使用できるように設定されます。`satyrographos install -system-font-prefix 'system:'` とした後、`$SATYSFI_RUNTIME/dist/hash/fonts.satysfi-hash`の内容を確認して下さい。
 
 ## 例
 
@@ -50,7 +54,7 @@ Satyrographosが用意しているOPAMリポジトリである[satyrographos-rep
 
 ※[先述の記事][install]に従ってSatyrographosをインストールした場合、satyrographos-repoは既に手元のOPAMに登録されているはずです。
 
-例えば、[satysfi-siunitx]をインストールしたい場合は以下のコマンドを実行します。
+例えば、[satysfi-siunitx][puripuri2100/SATySFi-siunitx]をインストールしたい場合は以下のコマンドを実行します。
 
 ```bash
 opam install satysfi-siunitx
@@ -64,9 +68,28 @@ OPAM用のパッケージを収めたGitHubのレポジトリからインスト�
 例えば、[na4zagin3/SATySFi-grcnum]にあるsatysfi-grcnumをインストールしたい場合は以下のコマンドを実行します。
 
 ```bash
-opam pin add "gi+https://github.com/na4zagin3/SATySFi-grcnum.git"
+opam pin add "git+https://github.com/na4zagin3/SATySFi-grcnum.git"
 opam install satysfi-grcnum
 satyrographos install
 ```
 
 [na4zagin3/SATySFi-grcnum]: https://github.com/na4zagin3/SATySFi-grcnum
+
+## パッケージ一覧
+### フォントパッケージ
+<!-- - [satysfi-fonts-geolab][na4zagin3/SATySFi-fonts-geolab] GeoLab により配布されているグルジア語（ジョージア語）用フォント集 -->
+- [satysfi-fonts-theano][na4zagin3/SATySFi-fonts-theano] （古代）ギリシャ語用フォント [Theano]
+
+### クラスパッケージ
+- [satysfi-class-stjarticle][puripuri2100/stjarticle] @puripuri2100 作 stjarticle クラス
+
+### 便利ツール
+- [satysfi-siunitx][puripuri2100/SATySFi-siunitx] @puripuri2100 作 siunitx パッケージ
+
+
+[na4zagin3/SATySFi-fonts-geolab]: https://github.com/na4zagin3/SATySFi-fonts-geolab
+[na4zagin3/SATySFi-fonts-theano]: https://github.com/na4zagin3/SATySFi-fonts-theano
+[Theano]: https://github.com/akryukov/theano
+[na4zagin3/SATySFi-grcnum]: https://github.com/na4zagin3/SATySFi-fonts-geolab
+[puripuri2100/stjarticle]: https://github.com/puripuri2100/stjarticle
+[puripuri2100/SATySFi-siunitx]: https://github.com/puripuri2100/SATySFi-siunitx
