@@ -70,6 +70,8 @@ $ satysfi hello.saty
       * [SATySFiでカスタマイズが容易なクラスファイルを作成した](https://qiita.com/puripuri2100/items/519e5364297446b7071a)
   * [regexpパッケージ](https://github.com/hanachin/satysfi-examples/blob/master/regexp.satyh)
       * [Release Regexp正規表現（しなさい）](https://github.com/hanachin/SATySFiAdventCalendar2018/releases/tag/20181207)
+  * [satysfi-lib](https://github.com/nyuichi/satysfi-lib)
+      * 標準ライブラリにない汎用関数などを集めたパッケージ
 
 ## 学習用資料
 
@@ -156,4 +158,3 @@ SATySFiの公式のマニュアルは『The SATySFibook』という書籍です�
   * [Slack](https://satysfi.slack.com)  
    参加はこちら→[7月18日頃まで参加有効な招待リンク](https://join.slack.com/t/satysfi/shared_invite/enQtNjcwNTkzODgxNDYyLWVmOTQxZmRhMzEzOGIyZjk1OGY0ZDY2NzdlY2UwYzlmYjBjMzExYmZjMmQ2MzE4OTdhNWJjM2Q4MWUwOTdjOWY)
    もしくは、[puripuri2100のTwitter](https://twitter.com/puripuri2100)のDMにメッセージを送ってください
-
