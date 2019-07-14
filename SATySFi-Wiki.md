@@ -72,6 +72,8 @@ $ satysfi hello.saty
       * [Release Regexp正規表現（しなさい）](https://github.com/hanachin/SATySFiAdventCalendar2018/releases/tag/20181207)
   * [satysfi-lib](https://github.com/nyuichi/satysfi-lib)
       * 標準ライブラリにない汎用関数などを集めたパッケージ
+  * [satysfi-zrbase](https://github.com/zr-tex8r/satysfi-zrbase)
+      * SATySFiでのプログラミングをもっと快適にするためのパッケージ集
 
 ## 学習用資料
 
