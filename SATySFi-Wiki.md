@@ -75,7 +75,7 @@ $ satysfi hello.saty
   * [satysfi-zrbase](https://github.com/zr-tex8r/satysfi-zrbase)
       * SATySFiでのプログラミングをもっと快適にするためのパッケージ集
   * [SATySFi-fonts-theano](https://github.com/na4zagin3/SATySFi-fonts-theano)
-      * ギリシャ文字やキリル文字に対応するフォントのパッケージ（要[Satyrographos](https://github.com/gfngfn/SATySFi/wiki/Satyrographos)）
+      * ギリシャ文字やキリル文字に対応するフォントのパッケージ（要[パッケージマネージャ Satyrographos](https://github.com/gfngfn/SATySFi/wiki/Satyrographos)）
 
 ## 学習用資料
 
