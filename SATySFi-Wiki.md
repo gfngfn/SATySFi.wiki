@@ -59,23 +59,8 @@ $ satysfi hello.saty
 
 
 ## パッケージ
-
-  * [Steamer: presentation in SATySFi](https://github.com/konn/satysfi-steamer) (@konn)
-      * [SATySFiを使ってみた](https://konn-san.com/math/tateyama-18-satysfi.pdf)
-  * [SATySFi's package（stjarticle）](https://github.com/puripuri2100/stjarticle) (@puripuri2100)
-      * [SATySFiの新しい"documentclass"を作ってみた](https://qiita.com/puripuri2100/items/ae99f8f66e6ec89b426a) (Qiita:puripuri2100)
-  * [Math matrix library for SATySFi](https://github.com/nekketsuuu/satysfi-matrix) (@nekketsuuu)
-      * [SATySFi 0.0.3 で行列を組版してみた](https://nekketsuuu.github.io/entries/2018/10/12/satysfi-matrix.html)
-  * [ExDesignクラス](https://github.com/puripuri2100/exdesign)
-      * [SATySFiでカスタマイズが容易なクラスファイルを作成した](https://qiita.com/puripuri2100/items/519e5364297446b7071a)
-  * [regexpパッケージ](https://github.com/hanachin/satysfi-examples/blob/master/regexp.satyh)
-      * [Release Regexp正規表現（しなさい）](https://github.com/hanachin/SATySFiAdventCalendar2018/releases/tag/20181207)
-  * [satysfi-lib](https://github.com/nyuichi/satysfi-lib)
-      * 標準ライブラリにない汎用関数などを集めたパッケージ
-  * [satysfi-zrbase](https://github.com/zr-tex8r/satysfi-zrbase)
-      * SATySFiでのプログラミングをもっと快適にするためのパッケージ集
-  * [SATySFi-fonts-theano](https://github.com/na4zagin3/SATySFi-fonts-theano)
-      * ギリシャ文字やキリル文字に対応するフォントのパッケージ（要[パッケージマネージャ Satyrographos](https://github.com/gfngfn/SATySFi/wiki/Satyrographos)）
+標準添付のパッケージは[lib-satysfi/dist/packages](https://github.com/gfngfn/SATySFi/tree/master/lib-satysfi/dist/packages)にあります。
+有志により作成されたパッケージは、[[パッケージ]]に移動しました。
 
 ## 学習用資料
 
