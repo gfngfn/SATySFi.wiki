@@ -11,7 +11,7 @@
 
 ## お知らせ
 
-  * [SATySFi Advent Calendar 2019](https://adventar.org/calendars/3929) 参加者募集中！
+  * [SATySFi Conf 2020](https://connpass.com/event/174844/) 参加者募集中！
 
   * [[『The SATySFibook』の電子書籍(PDF版)|The SATySFi​book Web公開版 第1版]]が公開されました！（無料）
 
