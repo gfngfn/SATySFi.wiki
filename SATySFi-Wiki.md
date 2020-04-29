@@ -1,6 +1,6 @@
 [お知らせ]  
-:christmas_tree::christmas_tree::snowman:[SATySFi Advent Calendar 2019](https://adventar.org/calendars/3929):snowman::christmas_tree::christmas_tree:  
-:gift_heart::gift_heart: **参加者募集中！**（※初心者大歓迎！）:gift_heart::gift_heart:
+[SATySFi Conf 2020](https://connpass.com/event/174844/) 
+**参加者募集中！**
 
 ---
 
