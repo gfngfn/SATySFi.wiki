@@ -66,7 +66,7 @@ $ satysfi hello.saty
 
 ## パッケージ
 標準添付のパッケージは[lib-satysfi/dist/packages](https://github.com/gfngfn/SATySFi/tree/master/lib-satysfi/dist/packages)にあります。
-有志により作成されたパッケージは、[[パッケージ]]に移動しました。
+有志により作成されたパッケージは、[Satyrographos Packages](https://satyrographos-packages.netlify.app/)や[[目的別パッケージ一覧]]を見てください。
 
 ## 学習用資料
 
