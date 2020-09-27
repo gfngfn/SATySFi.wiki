@@ -1,9 +1,3 @@
-[お知らせ]  
-[SATySFi Conf 2020](https://connpass.com/event/174844/) 
-**参加者募集中！**
-
----
-
 **皆で一緒にサティスファイ！**
 
 ## インストールする
@@ -67,6 +61,8 @@ $ satysfi hello.saty
 ## パッケージ
 標準添付のパッケージは[lib-satysfi/dist/packages](https://github.com/gfngfn/SATySFi/tree/master/lib-satysfi/dist/packages)にあります。
 有志により作成されたパッケージは、[Satyrographos Packages](https://satyrographos-packages.netlify.app/)や[[目的別パッケージ一覧]]を見てください。
+
+パッケージのインストールにはパッケージマネージャ[[Satyrographos]]が便利です。
 
 ## 学習用資料
 
