@@ -144,6 +144,11 @@ SATySFiの公式のマニュアルは『The SATySFibook』という書籍です�
   * [チョットSATySFiで文書を作ってみた](http://d.hatena.ne.jp/zrbabbler/20180211/1518303817)
   * [今日はアレの日！](http://d.hatena.ne.jp/zrbabbler/20180314/1520982097)
 
+## SATySFi Conf
+  * [SATySFi Conf 2020](https://connpass.com/event/174844/) (2020年7月25日 オンライン開催)
+
+    * [YouTube配信のアーカイブ](https://www.youtube.com/playlist?list=PL0VFdv9CLkQ3nAE46ZvEztjQauzH0haZb)
+
 ## コミュニティ
 
   * [Slack](https://satysfi.slack.com)
