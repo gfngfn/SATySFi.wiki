@@ -11,7 +11,9 @@
 
 ## お知らせ
 
-  * [SATySFi Conf 2020](https://connpass.com/event/174844/) 参加者募集中！
+  * [SATySFi Conf 2020](https://connpass.com/event/174844/) が2020年7月25日に開催されました。
+
+    YouTube配信のアーカイブは[こちら](https://www.youtube.com/playlist?list=PL0VFdv9CLkQ3nAE46ZvEztjQauzH0haZb)。
 
   * [[『The SATySFibook』の電子書籍(PDF版)|The SATySFi​book Web公開版 第1版]]が公開されました！（無料）
 
