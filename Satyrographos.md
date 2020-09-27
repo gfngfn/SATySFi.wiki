@@ -76,15 +76,7 @@ satyrographos install
 [na4zagin3/SATySFi-grcnum]: https://github.com/na4zagin3/SATySFi-grcnum
 
 ## パッケージ一覧
-### フォントパッケージ
-<!-- - [satysfi-fonts-geolab][na4zagin3/SATySFi-fonts-geolab] GeoLab により配布されているグルジア語（ジョージア語）用フォント集 -->
-- [satysfi-fonts-theano][na4zagin3/SATySFi-fonts-theano] （古代）ギリシャ語用フォント [Theano]
-
-### クラスパッケージ
-- [satysfi-class-stjarticle][puripuri2100/stjarticle] @puripuri2100 作 stjarticle クラス
-
-### 便利ツール
-- [satysfi-siunitx][puripuri2100/SATySFi-siunitx] @puripuri2100 作 siunitx パッケージ
+Satyrographosパッケージ一覧サイト[Satyrographos Packages]をご覧ください。
 
 
 [na4zagin3/SATySFi-fonts-geolab]: https://github.com/na4zagin3/SATySFi-fonts-geolab
@@ -93,3 +85,4 @@ satyrographos install
 [na4zagin3/SATySFi-grcnum]: https://github.com/na4zagin3/SATySFi-fonts-geolab
 [puripuri2100/stjarticle]: https://github.com/puripuri2100/stjarticle
 [puripuri2100/SATySFi-siunitx]: https://github.com/puripuri2100/SATySFi-siunitx
+[Satyrographos Packages]: https://satyrographos-packages.netlify.app/
