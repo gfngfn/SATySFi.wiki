@@ -27,13 +27,13 @@ $LIBROOT/
 │       ├── foo.0.1.1.tar.gz
 │       ...
 ├── registries/
-│   ├── github.com-165eecff8485b2d9126196c235804c68/
+│   ├── 165eecff8485b2d9126196c235804c68/  # github.com/SATySFi/default-registry
 │   │   └── satysfi-registry.yaml
-│   ├── your-gitab-enterprise.co.jp-1db09faa6db8ce3e6e317e721d09cdf5/
+│   ├── 1db09faa6db8ce3e6e317e721d09cdf5/  # your-gitab-enterprise.co.jp/project/registry
 │   │   └── satysfi-registry.yaml
 │   ...
 └── packages/
-    ├── github.com-165eecff8485b2d9126196c235804c68/
+    ├── 165eecff8485b2d9126196c235804c68/
     │   ├── foo/
     │   │   ├── foo.0.1.0/
     │   │   │   ├── satysfi.yaml
@@ -45,7 +45,7 @@ $LIBROOT/
     │   │   ├── bar.0.0.1/
     │   │   ...
     │   ...
-    ├── your-gitab-enterprise.co.jp-1db09faa6db8ce3e6e317e721d09cdf5/
+    ├── 1db09faa6db8ce3e6e317e721d09cdf5/
     │   ├── qux/ 
     │   │   ├── qux.1.0.0/
     │   │   ...
@@ -67,8 +67,9 @@ $LIBROOT/
   * レジストリに関する情報を置いておくディレクトリ．
     - SATySFiに於けるレジストリはOPAMに於けるregistryの概念と同じ．
   * このディレクトリ以下のファイルを削除すると，どんなレジストリを使用していたかの情報が失われ，レジストリ情報の再設定と再取得が必要になる．
-  * `./registries/〈RegistryDomain-HashValue〉/`：
+  * `./registries/〈HashValue〉/`：
     - 1つのレジストリが提供するメタデータが置かれる場所．
+    - `〈HashValue〉` は，正規化したレジストリURLの `md5sum` をとるなどして得た識別用のalphanumericな文字列．
     - `satysfi-registry.yaml` がそのレジストリに登録されている各パッケージのインストールに必要なメタデータを記録したファイル．典型的にはGitリポジトリの特定のbranchをpullするかHTTPSでフェッチするかによりこのファイルが更新される．
 - `./packages/`：
   * 取得したパッケージの実装が展開・配置されるディレクトリ．
@@ -116,6 +117,12 @@ $LIBROOT/
     - 😄 ユーザごとにパッケージ名の名前空間が分かれている上に中央集権なので，悪意のある似た名前のライブラリを提供しにくい．
     - 😰 中央集権であり，勝手に独自のレジストリを立てることはできない．
     - 😰 特定の組織内で閉じたコードベースをレジストリの仕組みに乗せて扱うことなどはできない．
+
+
+## 有志の方のご意見
+
+- [SATySFi向けパッケージマネージャ/ビルドシステムの理想](https://scrapbox.io/aumy/SATySFi%E5%90%91%E3%81%91%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8%E3%83%9E%E3%83%8D%E3%83%BC%E3%82%B8%E3%83%A3%2F%E3%83%93%E3%83%AB%E3%83%89%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%81%AE%E7%90%86%E6%83%B3)
+- [SATySFiの最強のビルドツールを作りたい](https://puripuri2100.hatenablog.com/entry/2022/10/23/054930)
 
 
 ## 参考文献
