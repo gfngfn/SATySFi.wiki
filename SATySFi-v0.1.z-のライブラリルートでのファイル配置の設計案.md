@@ -27,9 +27,9 @@ $LIBROOT/
 │       ├── foo.0.1.1.tar.gz
 │       ...
 ├── registries/
-│   ├── 165eecff8485b2d9126196c235804c68/  # github.com/SATySFi/default-registry
+│   ├── 165eecff8485b2d9126196c235804c68/  # github.com/SATySFi/default-registry のローカルID
 │   │   └── satysfi-registry.yaml
-│   ├── 1db09faa6db8ce3e6e317e721d09cdf5/  # your-gitab-enterprise.co.jp/project/registry
+│   ├── 1db09faa6db8ce3e6e317e721d09cdf5/  # your-gitab-enterprise.co.jp/project/registry のローカルID
 │   │   └── satysfi-registry.yaml
 │   ...
 └── packages/
@@ -53,8 +53,6 @@ $LIBROOT/
     ...
 ```
 
-（要加筆）
-
 - `./satysfi-library-root.yaml`：
   * ライブラリルート全体に対するメタデータを記録したファイル．
   * 内容の形式は後述．
@@ -67,9 +65,9 @@ $LIBROOT/
   * レジストリに関する情報を置いておくディレクトリ．
     - SATySFiに於けるレジストリはOPAMに於けるregistryの概念と同じ．
   * このディレクトリ以下のファイルを削除すると，どんなレジストリを使用していたかの情報が失われ，レジストリ情報の再設定と再取得が必要になる．
-  * `./registries/〈HashValue〉/`：
+  * `./registries/〈LocalRegistryId〉/`：
     - 1つのレジストリが提供するメタデータが置かれる場所．
-    - `〈HashValue〉` は，正規化したレジストリURLの `md5sum` をとるなどして得た識別用のalphanumericな文字列．
+    - `〈LocalRegistryId〉` はローカルマシン中でレジストリを一意に識別するためのID．
     - `satysfi-registry.yaml` がそのレジストリに登録されている各パッケージのインストールに必要なメタデータを記録したファイル．典型的にはGitリポジトリの特定のbranchをpullするかHTTPSでフェッチするかによりこのファイルが更新される．
 - `./packages/`：
   * 取得したパッケージの実装が展開・配置されるディレクトリ．
@@ -77,6 +75,31 @@ $LIBROOT/
 
 
 ## `satysfi-library-root.yaml` の内容
+
+```
+LibraryRootConfig := {
+  "language": String,
+  # 想定するSATySFiのバージョン
+
+  "registries": Array[Registry],
+  # マシン内で使われていて取得済みのレジストリのリスト
+}
+
+Registry := {
+  "url": String,
+  # レジストリURL
+
+  "local_id": String,
+  # ローカルマシン中でレジストリを一意に識別するためのID．
+  # 正規化したURLのmd5sumなど，URLから函数的に得られるものが望ましい．
+  # 主としてレジストリの内容をファイルシステムにマップするために使う．
+
+  "fetch_protocol": RegistryProtocol,
+  # satysfi-registry.yaml を更新する際の取得プロトコルの指定
+}
+
+RegistryProtocol := "git" | "http"
+```
 
 （要加筆）
 
