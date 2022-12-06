@@ -27,15 +27,13 @@ $LIBROOT/
 │       ├── foo.0.1.1.tar.gz
 │       ...
 ├── registries/
-│   ├── github.com/
-│   │   └──satysfi/
-│   │      └── default-registry/
-│   │          └── satysfi-registry.yaml
-│   ├── your-gitab-enterprise.co.jp/
+│   ├── github.com-165eecff8485b2d9126196c235804c68/
+│   │   └── satysfi-registry.yaml
+│   ├── your-gitab-enterprise.co.jp-1db09faa6db8ce3e6e317e721d09cdf5/
 │   │   └── satysfi-registry.yaml
 │   ...
 └── packages/
-    ├── satysfi/
+    ├── github.com-165eecff8485b2d9126196c235804c68/
     │   ├── foo/
     │   │   ├── foo.0.1.0/
     │   │   │   ├── satysfi.yaml
@@ -47,7 +45,7 @@ $LIBROOT/
     │   │   ├── bar.0.0.1/
     │   │   ...
     │   ...
-    ├── your-team-registry/
+    ├── your-gitab-enterprise.co.jp-1db09faa6db8ce3e6e317e721d09cdf5/
     │   ├── qux/ 
     │   │   ├── qux.1.0.0/
     │   │   ...
@@ -69,8 +67,8 @@ $LIBROOT/
   * レジストリに関する情報を置いておくディレクトリ．
     - SATySFiに於けるレジストリはOPAMに於けるregistryの概念と同じ．
   * このディレクトリ以下のファイルを削除すると，どんなレジストリを使用していたかの情報が失われ，レジストリ情報の再設定と再取得が必要になる．
-  * `./registries/〈RegistryName〉/`：
-    - レジストリ `〈RegistryName〉` が提供するメタデータが置かれる場所．
+  * `./registries/〈RegistryDomain-HashValue〉/`：
+    - 1つのレジストリが提供するメタデータが置かれる場所．
     - `satysfi-registry.yaml` がそのレジストリに登録されている各パッケージのインストールに必要なメタデータを記録したファイル．典型的にはGitリポジトリの特定のbranchをpullするかHTTPSでフェッチするかによりこのファイルが更新される．
 - `./packages/`：
   * 取得したパッケージの実装が展開・配置されるディレクトリ．
