@@ -35,7 +35,7 @@ SATySFiの於けるパッケージとレジストリの概念について要件�
   * どのレジストリを使うかはユーザ側がレジストリ名を指定して $(\mathit{registryName} \mapsto \mathit{registryUrl})$ の写像として手元に保持しておく．
     - 具体的には，プロジェクトの `.cargo/config.toml` の `registries` に記載しておく．
     - OPAMと違い，レジストリ名は `Cargo.toml` 中で依存関係の指定に使われるなど，ビルド処理に関しても意味がある．
-      * レジストリ名 $\mathit{registryName}$ はそれを使うクレートが各々自由に定めており，同一システム内での共通化して保持する場合は $\mathit{registryUrl}$ を識別に用いる．
+      * レジストリ名 $\mathit{registryName}$ はそれを使うパッケージが各々自由に定めており，同一システム内での共通化して保持する場合は $\mathit{registryUrl}$ を識別に用いる．
   * ユーザの手元の環境に於いて，パッケージ名は提供元レジストリごとの名前空間に並ぶ．すなわち， $(\mathit{registryName} \mapsto (\mathit{packageName} \mapsto \mathit{packageMetadata}))$ の形で保持されている．
     - したがって，同一パッケージ名の2パッケージも提供元レジストリが違えば別パッケージと扱われる．
     - ただし，1つのレジストリからしか提供されていないパッケージ名は，簡単のためレジストリ名を省略して依存関係を指定できる．
