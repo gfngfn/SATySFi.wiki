@@ -1,5 +1,7 @@
 ## 概要
 
+SATySFiの於けるパッケージとレジストリの概念について要件を定め，ファイルの記述方法の設計を与えます．
+
 
 ## 用語の定義
 
@@ -137,31 +139,82 @@ $LIBROOT/
   * このディレクトリ以下のファイルを削除しても失われる情報はないが，該当ファイルに依存する既存の文書が正常に処理できなくなる．
 
 
-## `satysfi-library-root.yaml` の内容
+## `satysfi-library-root.yaml` の記述形式
 
 ```
 LibraryRootConfig := {
   "language": String,
-  # 想定するSATySFiのバージョン
+  //想定するSATySFiのバージョン
 
   "registries": Array[Registry],
-  # マシン内で使われていて取得済みのレジストリのリスト
+  //マシン内で使われていて取得済みのレジストリのリスト
 }
 
 Registry := {
   "url": String,
-  # レジストリURL
+  //レジストリURL
 
   "local_id": String,
-  # ローカルマシン中でレジストリを一意に識別するためのID．
-  # 正規化したURLのmd5sumなど，URLから函数的に得られるものが望ましい．
-  # 主としてレジストリの内容をファイルシステムにマップするために使う．
+  //ローカルマシン中でレジストリを一意に識別するためのID．
+  //正規化したURLのmd5sumなど，URLから函数的に得られるものが望ましい．
+  //主としてレジストリの内容をファイルシステムにマップするために使う．
 
   "fetch_protocol": RegistryProtocol,
-  # satysfi-registry.yaml を更新する際の取得プロトコルの指定
+  //satysfi-registry.yaml を更新する際の取得プロトコルの指定
 }
 
 RegistryProtocol := "git" | "http"
+```
+
+
+## `satysfi-registry.yaml` の記述形式
+
+各レジストリが提供するファイル．
+
+```
+RegistryConfig := {
+  "language": String,
+  //期待するSATySFiのバージョン
+
+  "allow_external_registry": Boolean,
+  //このレジストリに登録されているパッケージが，
+  //他のレジストリに登録されているパッケージに依存してよいか否か．
+  //デフォルトでは true
+
+  "packages": Array[PackageSpec],
+  //登録されているパッケージたち
+}
+
+PackageSpec := {
+  "name": String,                     //パッケージ名
+  "implementations": Array[ImplSpec], //提供されているバージョン一覧
+}
+
+ImplSpec := {
+  "version": String,                 //バージョン
+  "source": SourceSpec,              //ソースコードの取得方法
+  "dependencies": Array[Dependency], //依存パッケージ
+}
+
+SourceSpec := TarGzipSourceSpec | ...
+
+TarGzipSourceSpec := {
+  "type": "tar_gzip",
+  "url": String, //tarballを取得するためのURL
+}
+
+Dependency := {
+  "name": String,                 //依存パッケージ名
+  "registry": DependencyRegistry, //提供元レジストリ．省略時は { "type": "self" }
+}
+
+DependencyRegistry :=
+  | { "type": "self" }
+  | { "type": "external", "url": String }
+//依存パッケージの提供元レジストリの指定．
+//{ "type": "self" } は自身のレジストリを指し，
+//{ "type": "external", ... } は他のレジストリを指す．
+//"allow_external_registry" が false の場合は { "type": "self" } のみ許容．
 ```
 
 
