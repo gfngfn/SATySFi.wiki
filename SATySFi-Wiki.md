@@ -159,4 +159,4 @@ SATySFiに関する質問やイベントの告知、自作パッケージの宣�
 もしくは、[puripuri2100のTwitter](https://twitter.com/puripuri2100)のDMにメッセージを送ってください
 
 
-Here is the ([invitation link](https://join.slack.com/t/satysfi/shared_invite/enQtNzE2NDIyNzM4NDE3LTljYTcwYjlkMjY3MjgwZmVjOTI5NTFlNDE1MmU5ODkyODhhYjVjODk2YzkwM2FkNTNhYjI0MDIzMjdmMTIyNTU).
+Here is the [invitation link](https://join.slack.com/t/satysfi/shared_invite/enQtNzE2NDIyNzM4NDE3LTljYTcwYjlkMjY3MjgwZmVjOTI5NTFlNDE1MmU5ODkyODhhYjVjODk2YzkwM2FkNTNhYjI0MDIzMjdmMTIyNTU).
